@@ -1,567 +1,239 @@
-<div class="min-h-screen bg-gradient-to-br from-[#f3eeff] to-[#faf5ff] dark:from-[#1e1a2b] dark:to-[#1C1B1F]">
+<div class="min-h-screen bg-gradient-to-b from-[#f3eeff] to-[#faf5ff] dark:from-[#1e1a2b] dark:to-[#1C1B1F]">
   <!-- Header/Navigation -->
   <app-navigation></app-navigation>
 
-  <!-- Main Content -->
-  <div class="max-w-6xl px-4 pt-6 mx-auto pb-28 sm:px-6 lg:px-8">
-    <!-- Header Section -->
-    <div class="mb-6">
-      <p class="text-[0.7rem] font-bold uppercase tracking-[0.15em] text-[#6750a4] dark:text-[#d0bcff] mb-1">Account</p>
-      <h2 class="text-3xl font-bold leading-tight text-gray-900 dark:text-white">Impostazioni</h2>
-      <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Gestisci il profilo, le notifiche e gli strumenti di amministrazione.</p>
-    </div>
+  <main class="max-w-2xl px-3 pt-4 mx-auto pb-28 sm:px-6">
+    <header class="px-1 mb-4 enter">
+      <h2 class="text-[1.75rem] leading-tight font-extrabold tracking-tight text-gray-900 dark:text-white">Impostazioni</h2>
+    </header>
 
-    <!-- Quick Actions -->
-    <div class="grid gap-3 mb-8 sm:grid-cols-2 lg:grid-cols-3">
-      <button
-        type="button"
-        (click)="goToUpdates()"
-        class="quick-action-btn bg-white border border-gray-100 dark:bg-[#2b2930] dark:border-white/5 hover:bg-gray-50/50 dark:hover:bg-white/[0.02] transition-colors"
-      >
-        <span class="quick-action-btn__content">
-          <span class="text-gray-900 quick-action-btn__title dark:text-white">Ultimi aggiornamenti</span>
-          <span class="text-gray-500 quick-action-btn__subtitle dark:text-gray-400">Novità, fix e miglioramenti rilasciati</span>
-        </span>
-        <svg class="text-gray-500 quick-action-btn__icon dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-        </svg>
-      </button>
-
-      @if (isSuperAdmin()) {
-        <button
-          type="button"
-          (click)="goToUsers()"
-          class="quick-action-btn bg-white border border-gray-100 dark:bg-[#2b2930] dark:border-white/5 hover:bg-gray-50/50 dark:hover:bg-white/[0.02] transition-colors"
-        >
-          <span class="quick-action-btn__content">
-            <span class="text-gray-900 quick-action-btn__title dark:text-white">Gestisci utenti</span>
-            <span class="text-gray-500 quick-action-btn__subtitle dark:text-gray-400">Crea account user e admin</span>
-          </span>
-          <svg class="text-gray-500 quick-action-btn__icon dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
-      }
-    </div>
-
-    <!-- Profile Overview -->
-    <section class="mb-6">
-        <div class="inline-flex w-full items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white px-3.5 py-3 shadow-sm dark:border-white/5 dark:bg-[#2b2930] sm:w-auto sm:min-w-[22rem]">
-        <div class="flex items-center min-w-0 gap-3">
-          <div class="flex items-center justify-center text-sm font-bold text-white rounded-full shadow-sm h-9 w-9 bg-gradient-to-br from-[#6750a4] to-[#9c7fd4]">
-            {{ (authService.currentUser()?.displayName || authService.currentUser()?.username || '?').charAt(0) | uppercase }}
-          </div>
-          <div class="min-w-0">
-            <p class="text-sm font-semibold leading-tight text-gray-900 truncate dark:text-white">
-              {{ authService.currentUser()?.displayName || authService.currentUser()?.username }}
-            </p>
-            <p class="text-[11px] leading-tight text-gray-500 truncate dark:text-gray-400">@{{ authService.currentUser()?.username }}</p>
-          </div>
-        </div>
-        <div class="shrink-0">
-          <span class="inline-flex items-center rounded-full border border-[#e9d8fd] bg-[#f3eeff] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-[#6750a4] dark:border-[#6750a4]/40 dark:bg-[#6750a4]/20 dark:text-[#d0bcff]">
-            {{ authService.currentUser()?.role }}
-          </span>
-        </div>
+    <!-- Identità -->
+    <section class="identity enter" style="--i: 1">
+      <span class="avatar" aria-hidden="true">
+        <span class="absolute inset-0 bg-white shape-cookie"></span>
+        <span class="relative">{{ (authService.currentUser()?.displayName || authService.currentUser()?.username || '?').charAt(0) | uppercase }}</span>
+      </span>
+      <div class="relative z-10 flex-1 min-w-0">
+        <app-scrolling-title class="text-xl font-extrabold" [text]="authService.currentUser()?.displayName || authService.currentUser()?.username || ''" />
+        <p class="text-sm truncate text-white/80">&#64;{{ authService.currentUser()?.username }}</p>
+        <span class="inline-block px-3 py-0.5 mt-1 text-[11px] font-bold tracking-wide uppercase rounded-full bg-white/20">{{ authService.currentUser()?.role }}</span>
       </div>
+      <img src="/assets/review/service-3d.webp" alt="" width="320" height="320" />
     </section>
 
-    <!-- Settings Card -->
-    <div class="overflow-hidden bg-white border border-gray-100 shadow-sm dark:bg-[#2b2930] dark:border-white/5 rounded-2xl">
-      <button
-        type="button"
-        (click)="toggleAccountSection()"
-        [attr.aria-expanded]="accountSectionOpen()"
-        class="flex items-center justify-between w-full gap-4 p-6 text-left border-b border-gray-100 dark:border-white/5 hover:bg-gray-50/50 dark:hover:bg-white/[0.02] transition-colors"
-      >
-        <span>
-          <h3 class="text-[0.92rem] font-semibold leading-tight text-gray-900 dark:text-white">Informazioni account</h3>
-          <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">Dati del profilo e nome visualizzato nell'app.</p>
-        </span>
-        <svg
-          class="w-5 h-5 text-gray-500 transition-transform duration-150 dark:text-gray-300"
-          [class.rotate-180]="accountSectionOpen()"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-        </svg>
-      </button>
+    <!-- Collegamenti rapidi -->
+    <nav class="group enter" style="--i: 2" aria-label="Collegamenti">
+      <div class="segment">
+        <button type="button" class="row" (click)="goToUpdates()">
+          <span class="lead warm"><span class="lead-shape shape-cookie"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 3.5 13.7 9l5.8 1.9-5.8 2L12 18.5l-1.7-5.6-5.8-2L10.3 9z" /></svg></span>
+          <span class="row-text"><strong>Ultimi aggiornamenti</strong></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="chevron"><path d="m9 6 6 6-6 6" /></svg>
+        </button>
+      </div>
+      @if (isSuperAdmin()) {
+        <div class="segment">
+          <button type="button" class="row" (click)="goToUsers()">
+            <span class="lead violet"><span class="lead-shape shape-clover"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 9v-1a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" /></svg></span>
+            <span class="row-text"><strong>Gestisci utenti</strong></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="chevron"><path d="m9 6 6 6-6 6" /></svg>
+          </button>
+        </div>
+      }
+    </nav>
 
-      @if (accountSectionOpen()) {
-      <div class="p-6 space-y-6">
-        <!-- Account Details (Read-only) -->
-        <div class="grid gap-4 md:grid-cols-3">
+    <div class="group enter" style="--i: 3">
+      <!-- Account -->
+      <section class="segment">
+        <button type="button" class="row" (click)="toggleAccountSection()" [attr.aria-expanded]="accountSectionOpen()">
+          <span class="lead violet"><span class="lead-shape shape-flower"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" /></svg></span>
+          <span class="row-text"><strong>Informazioni account</strong></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="chevron" [class.rotate-180]="accountSectionOpen()"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+        <div class="panel" [class.open]="accountSectionOpen()">
           <div>
-            <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
-              Username
-            </label>
-            <input
-              type="text"
-              [value]="authService.currentUser()?.username"
-              disabled
-              title="Username"
-              class="w-full px-4 py-2.5 text-sm text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-white/10 rounded-xl cursor-not-allowed bg-gray-50 dark:bg-white/5"
-            />
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Username non può essere cambiato</p>
-          </div>
+            <div class="panel-body">
+              <dl class="space-y-1">
+                <div class="info"><dt>Username</dt><dd>{{ authService.currentUser()?.username }}</dd><small>Username non può essere cambiato</small></div>
+                <div class="info"><dt>Email</dt><dd>{{ authService.currentUser()?.email }}</dd><small>Email non può essere cambiata</small></div>
+                <div class="info"><dt>Ruolo</dt><dd>{{ authService.currentUser()?.role }}</dd></div>
+              </dl>
 
-          <div>
-            <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
-              Email
-            </label>
-            <input
-              type="email"
-              [value]="authService.currentUser()?.email"
-              title="Email"
-              disabled
-              class="w-full px-4 py-2.5 text-sm text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-white/10 rounded-xl cursor-not-allowed bg-gray-50 dark:bg-white/5"
-            />
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Email non può essere cambiata</p>
-          </div>
-
-          <div>
-            <label class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
-              Role
-            </label>
-            <input
-              type="text"
-              [value]="authService.currentUser()?.role"
-              title="Ruolo"
-              disabled
-              class="w-full px-4 py-2.5 text-sm text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-white/10 rounded-xl cursor-not-allowed bg-gray-50 dark:bg-white/5"
-            />
+              <form (ngSubmit)="updateDisplayName()" class="mt-4 space-y-3">
+                <div>
+                  <label for="displayName" class="label">Nome visibile</label>
+                  <input id="displayName" type="text" [(ngModel)]="displayName" name="displayName" maxlength="50" class="field" placeholder="Inserisci il tuo nome visibile (opzionale)" />
+                  <p class="hint">Questo è il nome che verrà visualizzato nell'app. Lascia vuoto per utilizzare il tuo nome utente.</p>
+                </div>
+                @if (successMessage()) {
+                  <p class="note ok" role="status">{{ successMessage() }}</p>
+                }
+                @if (errorMessage()) {
+                  <p class="note bad" role="alert">{{ errorMessage() }}</p>
+                }
+                <button type="submit" [disabled]="loading()" class="primary md-button">
+                  @if (loading()) {
+                    <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.4 0 0 5.4 0 12h4z"></path></svg>
+                    In aggiornamento...
+                  } @else {
+                    Aggiorna profilo
+                  }
+                </button>
+              </form>
+            </div>
           </div>
         </div>
+      </section>
 
-        <!-- Display Name Form -->
-        <form (ngSubmit)="updateDisplayName()" class="pt-6 space-y-4 border-t border-gray-100 dark:border-white/5">
-          <div>
-            <label for="displayName" class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
-              Nome visibile
-            </label>
-            <input
-              id="displayName"
-              type="text"
-              [(ngModel)]="displayName"
-              name="displayName"
-              maxlength="50"
-              placeholder="Inserisci il tuo nome visibile (opzionale)"
-              class="w-full px-4 py-2.5 text-sm border border-gray-200 dark:border-white/10 rounded-xl bg-gray-50 dark:bg-white/5 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#6750a4]/40 focus:border-[#6750a4] dark:focus:border-[#d0bcff] transition"
-            />
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-              Questo è il nome che verrà visualizzato nell'app. Lascia vuoto per utilizzare il tuo nome utente.
-            </p>
-          </div>
+      <!-- Notifiche: visibile su tutti i browser che supportano la Notification API -->
+      @if (notificationsUIVisible) {
+        <section class="segment">
+          <button type="button" class="row" (click)="toggleNotificationsSection()" [attr.aria-expanded]="notificationsSectionOpen()">
+          <span class="lead rose"><span class="lead-shape shape-cookie"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M15 17h5l-1.4-1.4a2 2 0 0 1-.6-1.4V11a6 6 0 0 0-4-5.7V5a2 2 0 1 0-4 0v.3C7.7 6.2 6 8.4 6 11v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 1 1-6 0v-1m6 0H9" /></svg></span>
+          <span class="row-text"><strong>Notifiche</strong></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="chevron" [class.rotate-180]="notificationsSectionOpen()"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+          <div class="panel" [class.open]="notificationsSectionOpen()">
+            <div>
+              <div class="panel-body">
+                @if (!notificationsSupported) {
+                  <p class="note info-note">Le notifiche push non sono supportate in questo browser. Prova con Chrome, Firefox o Safari 16.4+.</p>
+                } @else {
+                  @if (notificationPermissionDenied) {
+                    <p class="mb-3 note warn">Le notifiche sono state bloccate dal browser. Per attivarle, modifica le impostazioni del sito nel tuo browser.</p>
+                  }
+                  @if (notificationError()) {
+                    <div class="flex items-center justify-between gap-3 mb-3 note bad" role="alert">
+                      <p>{{ notificationError() }}</p>
+                      <button type="button" (click)="repairNotifications()" [disabled]="notificationLoading()" class="inline-flex items-center h-10 gap-1.5 px-4 font-bold border border-current md-button shrink-0 disabled:opacity-50">
+                        @if (notificationLoading()) {
+                          <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.4 0 0 5.4 0 12h4z"></path></svg>
+                        }
+                        Ripara
+                      </button>
+                    </div>
+                  }
 
-          <!-- Success Message -->
-          @if (successMessage()) {
-            <div class="px-4 py-3 border text-emerald-700 border-emerald-200 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800/60">
-              <p class="flex items-center gap-2 text-sm">
-                <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                </svg>
-                {{ successMessage() }}
-              </p>
+                  <div class="flex items-center justify-between gap-4 info">
+                    <div>
+                      <p class="font-bold">Notifiche push</p>
+                      <small>
+                        @if (notificationService.notificationsEnabled()) {
+                          Attive — riceverai notifiche sui nuovi luoghi
+                        } @else {
+                          Disattivate
+                        }
+                      </small>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      class="switch"
+                      (click)="toggleNotifications()"
+                      [disabled]="notificationLoading() || notificationPermissionDenied"
+                      title="Attiva/disattiva notifiche push"
+                      [attr.aria-label]="notificationService.notificationsEnabled() ? 'Disattiva notifiche' : 'Attiva notifiche'"
+                      [attr.aria-checked]="notificationService.notificationsEnabled()"
+                    >
+                      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m5 13 4 4 10-10" /></svg></span>
+                    </button>
+                  </div>
+
+                  @if (notificationService.notificationsEnabled()) {
+                    <div class="mt-4">
+                      <p class="text-sm font-bold">Notifica di prova</p>
+                      <p class="hint">Invia una notifica solo a te per verificare che funzionino correttamente</p>
+                      <button type="button" (click)="sendTestNotification()" [disabled]="testNotificationLoading()" class="secondary md-button tonal">
+                        @if (testNotificationLoading()) {
+                          <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.4 0 0 5.4 0 12h4z"></path></svg>
+                          Invio...
+                        } @else {
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="w-5 h-5"><path d="M15 17h5l-1.4-1.4a2 2 0 0 1-.6-1.4V11a6 6 0 0 0-4-5.7V5a2 2 0 1 0-4 0v.3C7.7 6.2 6 8.4 6 11v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 1 1-6 0v-1m6 0H9" /></svg>
+                          Invia prova
+                        }
+                      </button>
+                      @if (testNotificationResult()) {
+                        <p class="mt-3 note ok" role="status">{{ testNotificationResult() }}</p>
+                      }
+                      @if (testNotificationError()) {
+                        <p class="mt-3 note bad" role="alert">{{ testNotificationError() }}</p>
+                      }
+                    </div>
+                  }
+                }
+              </div>
             </div>
-          }
-
-          <!-- Error Message -->
-          @if (errorMessage()) {
-            <div class="px-4 py-3 text-red-700 border border-red-200 rounded-xl bg-red-50 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800/60">
-              <p class="flex items-center gap-2 text-sm">
-                <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
-                </svg>
-                {{ errorMessage() }}
-              </p>
-            </div>
-          }
-
-          <div class="flex justify-end">
-            <button
-              type="submit"
-              [disabled]="loading()"
-              class="flex items-center justify-center gap-2 w-full px-6 py-3 text-sm font-semibold text-white rounded-xl bg-[#6750a4] hover:bg-[#5a4494] shadow-sm lg:w-max disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              @if (loading()) {
-                <svg class="w-4 h-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                In aggiornamento...
-              } @else {
-                Aggiorna profilo
-              }
-            </button>
           </div>
-        </form>
-      </div>
+        </section>
+      }
+
+      <!-- Gestione utenti (admin e superadmin) -->
+      @if (canManageUsers()) {
+        <section class="segment">
+          <button type="button" class="row" (click)="toggleUserManagementSection()" [attr.aria-expanded]="userManagementSectionOpen()">
+          <span class="lead warm"><span class="lead-shape shape-clover"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M19 8v6m3-3h-6M14 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1m6-8a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" /></svg></span>
+          <span class="row-text"><strong>Gestione utenti</strong></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="chevron" [class.rotate-180]="userManagementSectionOpen()"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+          <div class="panel" [class.open]="userManagementSectionOpen()">
+            <div>
+              <div class="panel-body">
+                @if (!showUserForm()) {
+                  <button type="button" (click)="toggleUserForm()" class="primary md-button">Crea utente</button>
+                } @else {
+                  <form (ngSubmit)="createNewUser()" class="space-y-3">
+                    <div>
+                    <label for="newUsername" class="label">Username <span class="text-red-500">*</span></label>
+                    <input id="newUsername" type="text" [(ngModel)]="newUsername" name="newUsername" required [disabled]="creatingUser()" class="field" placeholder="Inserisci username" />
+                  </div>
+                    <div>
+                    <label for="newEmail" class="label">Email <span class="text-red-500">*</span></label>
+                    <input id="newEmail" type="email" [(ngModel)]="newEmail" name="newEmail" required [disabled]="creatingUser()" class="field" placeholder="Inserisci email" />
+                  </div>
+                    <div>
+                    <label for="newPassword" class="label">Password <span class="text-red-500">*</span></label>
+                    <input id="newPassword" type="password" [(ngModel)]="newPassword" name="newPassword" required minlength="6" [disabled]="creatingUser()" class="field" placeholder="Inserisci password (min 6 caratteri)" />
+                  </div>
+                    <fieldset>
+                      <legend class="label">Ruolo utente <span class="text-red-500">*</span></legend>
+                      <div class="choices">
+                        <label><input type="radio" [(ngModel)]="newUserRole" name="newUserRole" value="user" [disabled]="creatingUser()" /><span>User</span></label>
+                        @if (isSuperAdmin()) {
+                          <label><input type="radio" [(ngModel)]="newUserRole" name="newUserRole" value="admin" [disabled]="creatingUser()" /><span>Admin</span></label>
+                        }
+                      </div>
+                    </fieldset>
+                    @if (userCreationSuccess()) {
+                      <p class="note ok" role="status">{{ userCreationSuccess() }}</p>
+                    }
+                    @if (userCreationError()) {
+                      <p class="note bad" role="alert">{{ userCreationError() }}</p>
+                    }
+                    <button type="submit" [disabled]="creatingUser()" class="primary md-button">
+                      @if (creatingUser()) {
+                        <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.4 0 0 5.4 0 12h4z"></path></svg>
+                        In creazione...
+                      } @else {
+                        Crea {{ newUserRole === 'admin' ? 'Admin' : 'Utente' }}
+                      }
+                    </button>
+                    <button type="button" (click)="toggleUserForm()" [disabled]="creatingUser()" class="secondary md-button tonal">Annulla</button>
+                  </form>
+                }
+              </div>
+            </div>
+          </div>
+        </section>
       }
     </div>
 
-    <!-- Notifications Section: visibile su tutti i browser che supportano Notification API -->
-    @if (notificationsUIVisible) {
-      <div class="mt-4 overflow-hidden bg-white border border-gray-100 shadow-sm dark:bg-[#2b2930] dark:border-white/5 rounded-2xl">
-        <button
-          type="button"
-          (click)="toggleNotificationsSection()"
-          [attr.aria-expanded]="notificationsSectionOpen()"
-          class="flex items-center justify-between w-full gap-4 p-6 text-left border-b border-gray-100 dark:border-white/5 hover:bg-gray-50/50 dark:hover:bg-white/[0.02] transition-colors"
-        >
-          <span>
-            <h3 class="text-[0.92rem] font-semibold leading-tight text-gray-900 dark:text-white">Notifiche</h3>
-            <p class="mt-1 text-xs text-gray-600 dark:text-gray-300">Ricevi una notifica ogni volta che viene aggiunto un nuovo luogo</p>
-          </span>
-          <svg
-            class="w-5 h-5 text-gray-500 transition-transform duration-150 dark:text-gray-300"
-            [class.rotate-180]="notificationsSectionOpen()"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-          </svg>
-        </button>
-
-        @if (notificationsSectionOpen()) {
-        <div class="p-6">
-
-          <!-- Browser non supporta Push API (es. Safari < 16.4, iOS < 16.4) -->
-          @if (!notificationsSupported) {
-            <div class="px-4 py-3 text-blue-700 border border-blue-200 rounded-xl bg-blue-50 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-800/60">
-              <p class="flex items-center gap-2">
-                <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                  <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
-                </svg>
-                Le notifiche push non sono supportate in questo browser. Prova con Chrome, Firefox o Safari 16.4+.
-              </p>
-            </div>
-          }
-
-          <!-- Contenuto toggle (solo se Push API supportata) -->
-          @if (notificationsSupported) {
-            <!-- Permission denied warning -->
-            @if (notificationPermissionDenied) {
-              <div class="px-4 py-3 mb-4 border text-amber-700 border-amber-200 rounded-xl bg-amber-50 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800/60">
-                <p class="flex items-center gap-2">
-                  <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-                  </svg>
-                  Le notifiche sono state bloccate dal browser. Per attivarle, modifica le impostazioni del sito nel tuo browser.
-                </p>
-              </div>
-            }
-
-            <!-- Error Message -->
-            @if (notificationError()) {
-              <div class="px-4 py-3 mb-4 text-red-700 border border-red-200 rounded-xl bg-red-50 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800/60">
-                <div class="flex items-start justify-between gap-3">
-                  <p class="flex items-center gap-2 text-sm">
-                    <svg class="w-4 h-4 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
-                    </svg>
-                    {{ notificationError() }}
-                  </p>
-                  <button
-                    type="button"
-                    (click)="repairNotifications()"
-                    [disabled]="notificationLoading()"
-                    class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-red-300 dark:border-red-500/50 text-red-700 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    @if (notificationLoading()) {
-                      <svg class="w-3 h-3 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                      </svg>
-                    } @else {
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                      </svg>
-                    }
-                    Ripara
-                  </button>
-                </div>
-              </div>
-            }
-
-            <!-- Toggle row -->
-            <div class="flex items-center justify-between">
-              <div>
-                <p class="font-medium text-gray-900 dark:text-white">Notifiche push</p>
-                <p class="text-sm text-gray-500 dark:text-gray-400">
-                  @if (notificationService.notificationsEnabled()) {
-                    Attive — riceverai notifiche sui nuovi luoghi
-                  } @else {
-                    Disattivate
-                  }
-                </p>
-              </div>
-              <button
-                type="button"
-                (click)="toggleNotifications()"
-                [disabled]="notificationLoading() || notificationPermissionDenied"
-                title="Attiva/disattiva notifiche push"
-                [attr.aria-label]="notificationService.notificationsEnabled() ? 'Disattiva notifiche' : 'Attiva notifiche'"
-                aria-checked="false"
-                [attr.aria-checked]="notificationService.notificationsEnabled() ? 'true' : 'false'"
-                role="switch"
-                class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#6750a4]/40 focus:ring-offset-2 dark:focus:ring-offset-[#2b2930] disabled:opacity-50 disabled:cursor-not-allowed"
-                [class.bg-[#6750a4]]="notificationService.notificationsEnabled()"
-                [class.bg-gray-300]="!notificationService.notificationsEnabled()"
-                [class.dark:bg-gray-600]="!notificationService.notificationsEnabled()"
-              >
-                <span
-                  class="inline-block w-4 h-4 transition-transform transform bg-white rounded-full"
-                  [class.translate-x-6]="notificationService.notificationsEnabled()"
-                  [class.translate-x-1]="!notificationService.notificationsEnabled()"
-                ></span>
-              </button>
-            </div>
-
-            <!-- Test notification -->
-            @if (notificationService.notificationsEnabled()) {
-              <div class="pt-4 mt-4 border-t border-gray-100 dark:border-white/5">
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p class="text-sm font-medium text-gray-900 dark:text-white">Notifica di prova</p>
-                    <p class="text-xs text-gray-500 dark:text-gray-400">Invia una notifica solo a te per verificare che funzionino correttamente</p>
-                  </div>
-                  <button
-                    type="button"
-                    (click)="sendTestNotification()"
-                    [disabled]="testNotificationLoading()"
-                    class="inline-flex shrink-0 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl border border-[#6750a4]/30 text-[#6750a4] dark:text-[#d0bcff] hover:bg-[#f3eeff] dark:hover:bg-[#6750a4]/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    @if (testNotificationLoading()) {
-                      <svg class="w-4 h-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                      </svg>
-                      Invio...
-                    } @else {
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                      </svg>
-                      Invia prova
-                    }
-                  </button>
-                </div>
-                @if (testNotificationResult()) {
-                  <div class="px-3 py-2 mt-3 border text-emerald-700 border-emerald-200 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800/60">
-                    <p class="text-xs">{{ testNotificationResult() }}</p>
-                  </div>
-                }
-                @if (testNotificationError()) {
-                  <div class="px-3 py-2 mt-3 text-red-700 border border-red-200 rounded-xl bg-red-50 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800/60">
-                    <p class="text-xs">{{ testNotificationError() }}</p>
-                  </div>
-                }
-              </div>
-            }
-          }
-
-        </div>
-        }
-      </div>
-    }
-
-    <!-- User Management Section (Admin/Superadmin only) -->
-    @if (canManageUsers()) {
-      <div class="mt-4 overflow-hidden bg-white border border-gray-100 shadow-sm dark:bg-[#2b2930] dark:border-white/5 rounded-2xl">
-        <button
-          type="button"
-          (click)="toggleUserManagementSection()"
-          [attr.aria-expanded]="userManagementSectionOpen()"
-          class="flex items-center justify-between w-full gap-4 p-6 text-left border-b border-gray-100 dark:border-white/5 hover:bg-gray-50/50 dark:hover:bg-white/[0.02] transition-colors"
-        >
-          <span>
-            <h3 class="text-[0.92rem] font-semibold leading-tight text-gray-900 dark:text-white">Gestione utenti</h3>
-            <p class="mt-1 text-xs text-gray-600 dark:text-gray-300">Crea nuovi utenti o amministratori</p>
-          </span>
-          <svg
-            class="w-5 h-5 text-gray-500 transition-transform duration-150 dark:text-gray-300"
-            [class.rotate-180]="userManagementSectionOpen()"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-          </svg>
-        </button>
-
-        @if (userManagementSectionOpen()) {
-          <div class="p-6 border-b border-gray-100 dark:border-white/5">
-            @if (!showUserForm()) {
-              <button
-                (click)="toggleUserForm()"
-                class="w-full px-6 py-3 text-sm font-semibold text-white rounded-xl bg-[#6750a4] hover:bg-[#5a4494] transition-colors lg:w-max"
-              >
-                Crea utente
-              </button>
-            }
-          </div>
-        }
-
-        @if (showUserForm() && userManagementSectionOpen()) {
-          <div class="p-6">
-            <form (ngSubmit)="createNewUser()" class="space-y-4">
-              <!-- Username -->
-              <div>
-                <label for="newUsername" class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Username <span class="text-red-500">*</span>
-                </label>
-                <input
-                  id="newUsername"
-                  type="text"
-                  [(ngModel)]="newUsername"
-                  name="newUsername"
-                  required
-                  [disabled]="creatingUser()"
-                  class="w-full px-4 py-2.5 text-sm border border-gray-200 dark:border-white/10 rounded-xl bg-gray-50 dark:bg-white/5 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#6750a4]/40 focus:border-[#6750a4] dark:focus:border-[#d0bcff] disabled:opacity-50 disabled:cursor-not-allowed transition"
-                  placeholder="Inserisci username"
-                />
-              </div>
-
-              <!-- Email -->
-              <div>
-                <label for="newEmail" class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Email <span class="text-red-500">*</span>
-                </label>
-                <input
-                  id="newEmail"
-                  type="email"
-                  [(ngModel)]="newEmail"
-                  name="newEmail"
-                  required
-                  [disabled]="creatingUser()"
-                  class="w-full px-4 py-2.5 text-sm border border-gray-200 dark:border-white/10 rounded-xl bg-gray-50 dark:bg-white/5 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#6750a4]/40 focus:border-[#6750a4] dark:focus:border-[#d0bcff] disabled:opacity-50 disabled:cursor-not-allowed transition"
-                  placeholder="Inserisci email"
-                />
-              </div>
-
-              <!-- Password -->
-              <div>
-                <label for="newPassword" class="block mb-1 text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Password <span class="text-red-500">*</span>
-                </label>
-                <input
-                  id="newPassword"
-                  type="password"
-                  [(ngModel)]="newPassword"
-                  name="newPassword"
-                  required
-                  minlength="6"
-                  [disabled]="creatingUser()"
-                  class="w-full px-4 py-2.5 text-sm border border-gray-200 dark:border-white/10 rounded-xl bg-gray-50 dark:bg-white/5 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#6750a4]/40 focus:border-[#6750a4] dark:focus:border-[#d0bcff] disabled:opacity-50 disabled:cursor-not-allowed transition"
-                  placeholder="Inserisci password (min 6 caratteri)"
-                />
-              </div>
-
-              <!-- Role Selection -->
-              <div>
-                <label class="block mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Ruolo utente <span class="text-red-500">*</span>
-                </label>
-                <div class="flex space-x-4">
-                  <label class="flex items-center">
-                    <input
-                      type="radio"
-                      [(ngModel)]="newUserRole"
-                      name="newUserRole"
-                      value="user"
-                      [disabled]="creatingUser()"
-                      class="w-4 h-4 accent-[#6750a4] border-gray-300 dark:border-gray-600"
-                    />
-                    <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">User</span>
-                  </label>
-                  @if (isSuperAdmin()) {
-                    <label class="flex items-center">
-                      <input
-                        type="radio"
-                        [(ngModel)]="newUserRole"
-                        name="newUserRole"
-                        value="admin"
-                        [disabled]="creatingUser()"
-                      class="w-4 h-4 accent-[#6750a4] border-gray-300 dark:border-gray-600"
-                      />
-                      <span class="ml-2 text-sm text-gray-700 dark:text-gray-300">Admin</span>
-                    </label>
-                  }
-                </div>
-              </div>
-
-              <!-- Success Message -->
-              @if (userCreationSuccess()) {
-                <div class="px-4 py-3 border text-emerald-700 border-emerald-200 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800/60">
-                  <p class="flex items-center gap-2 text-sm">
-                    <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                    </svg>
-                    {{ userCreationSuccess() }}
-                  </p>
-                </div>
-              }
-
-              <!-- Error Message -->
-              @if (userCreationError()) {
-                <div class="px-4 py-3 text-red-700 border border-red-200 rounded-xl bg-red-50 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800/60">
-                  <p class="flex items-center gap-2 text-sm">
-                    <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
-                    </svg>
-                    {{ userCreationError() }}
-                  </p>
-                </div>
-              }
-
-              <!-- Action Buttons -->
-              <div class="flex flex-col gap-4 lg:flex-row">
-                <button
-                  type="submit"
-                  [disabled]="creatingUser()"
-                  class="flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white rounded-xl bg-[#6750a4] hover:bg-[#5a4494] shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                  @if (creatingUser()) {
-                    <svg class="w-4 h-4 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    In creazione...
-                  } @else {
-                    Crea {{ newUserRole === 'admin' ? 'Admin' : 'Utente' }}
-                  }
-                </button>
-                <button
-                  type="button"
-                  (click)="toggleUserForm()"
-                  [disabled]="creatingUser()"
-                  class="flex items-center justify-center px-6 py-3 text-sm font-semibold text-gray-600 transition-colors border border-gray-200 dark:text-gray-300 dark:border-white/10 rounded-xl hover:bg-gray-50 dark:hover:bg-white/5 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Annulla
-                </button>
-              </div>
-            </form>
-          </div>
-        }
-      </div>
-    }
-    <!-- Logout -->
-    <div class="mt-4">
-      <button
-        type="button"
-        (click)="logout()"
-        class="flex items-center gap-3 w-full px-5 py-3.5 rounded-2xl border border-red-200 dark:border-red-500/30 bg-white dark:bg-[#2b2930] text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors shadow-sm"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="18" height="18" class="fill-current shrink-0">
+    <button type="button" (click)="logout()" class="logout md-button enter" style="--i: 4">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="18" height="18" class="fill-current shrink-0" aria-hidden="true">
           <g>
             <path d="M487.06,195.669l-82.752-82.752c-8.475-8.185-21.98-7.95-30.165,0.525c-7.985,8.267-7.985,21.374,0,29.641l82.752,82.752   c2.459,2.507,4.607,5.301,6.4,8.32c-0.32,0-0.576-0.171-0.896-0.171l0,0l-334.592,0.683c-11.782,0-21.333,9.551-21.333,21.333   c0,11.782,9.551,21.333,21.333,21.333l0,0l334.464-0.683c0.597,0,1.088-0.299,1.664-0.341c-1.892,3.609-4.292,6.928-7.125,9.856   l-82.752,82.752c-8.475,8.185-8.71,21.69-0.525,30.165c8.185,8.475,21.69,8.71,30.165,0.525c0.178-0.172,0.353-0.347,0.525-0.525   l82.752-82.752c33.313-33.323,33.313-87.339,0-120.661L487.06,195.669z"/>
             <path d="M149.374,469.333h-42.667c-35.346,0-64-28.654-64-64V106.667c0-35.346,28.654-64,64-64h42.667   c11.782,0,21.333-9.551,21.333-21.333S161.157,0,149.374,0h-42.667C47.827,0.071,0.112,47.786,0.041,106.667v298.667   C0.112,464.214,47.827,511.93,106.708,512h42.667c11.782,0,21.333-9.551,21.333-21.333   C170.708,478.885,161.157,469.333,149.374,469.333z"/>
           </g>
         </svg>
-        <span class="text-sm font-semibold">Esci dall'account</span>
-      </button>
-    </div>
-  </div>
+      Esci dall'account
+    </button>
+  </main>
 </div>

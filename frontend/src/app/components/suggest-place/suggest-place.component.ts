@@ -1,21 +1,23 @@
-import { Component, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Router, RouterLink } from '@angular/router';
-import { GooglePlaceSuggestion, RestaurantService, RestaurantSearchResult } from '../../services/restaurant.service';
+import { RouterLink } from '@angular/router';
+import { RestaurantService } from '../../services/restaurant.service';
+import { formatRating } from '../../utils/rating.utils';
 import { NavigationComponent } from '../navigation/navigation.component';
+import { PlaceDetailsComponent } from '../place-form/place-details.component';
+import { PlaceNameStepComponent } from '../place-form/place-name-step.component';
+import { StepProgressComponent } from '../place-form/step-progress.component';
 
 @Component({
   selector: 'app-suggest-place',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, NavigationComponent],
+  imports: [RouterLink, NavigationComponent, PlaceDetailsComponent, PlaceNameStepComponent, StepProgressComponent],
   templateUrl: './suggest-place.component.html',
-  styleUrl: './suggest-place.component.css'
+  styleUrls: ['../../styles/m3-form.css', '../../styles/m3-flow.css', './suggest-place.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SuggestPlaceComponent {
   name = signal('');
-  description = signal('');
   address = signal('');
   cuisine = signal('');
   googleMapsUrl = signal('');
@@ -24,31 +26,31 @@ export class SuggestPlaceComponent {
   loading = signal(false);
   success = signal(false);
 
-  // Duplicate check
-  similarRestaurants = signal<RestaurantSearchResult[]>([]);
-  showDuplicateWarning = signal(false);
-  checkingDuplicate = signal(false);
-  googlePlaceSuggestions = signal<GooglePlaceSuggestion[]>([]);
-  loadingGooglePlaces = signal(false);
-
-  // Review form constants (come restaurant-detail)
-  private readonly DEFAULT_RATING = 5;
-  readonly MIN_RATING = 0.25;
-  readonly MAX_RATING = 10;
-  readonly RATING_STEP = 0.25;
+  step = signal(0);
+  readonly steps = ['Nome', 'Dettagli', 'Voti', 'Commento'];
+  readonly RATING_VALUES = Array.from({ length: 10 }, (_, index) => index + 1);
+  readonly formatRating = formatRating;
 
   // Campi recensione obbligatori
-  serviceRating = signal(this.DEFAULT_RATING);
-  priceRating = signal(this.DEFAULT_RATING);
-  menuRating = signal(this.DEFAULT_RATING);
+  serviceRating = signal(5);
+  priceRating = signal(5);
+  menuRating = signal(5);
   comment = signal('');
+  average = computed(() => (this.serviceRating() + this.priceRating() + this.menuRating()) / 3);
 
-  cuisineOptions = ['Pizzeria', 'Ristorante', 'Pub', 'Paninoteca', 'Bar', 'Braceria', 'Enoteca', 'Sushi'];
+  readonly criteria = [
+    { label: 'Servizio', value: this.serviceRating, image: '/assets/review/service-3d.webp' },
+    { label: 'Prezzo', value: this.priceRating, image: '/assets/review/value-3d.webp' },
+    { label: 'Menu', value: this.menuRating, image: '/assets/review/menu-3d.webp' }
+  ];
 
-  constructor(
-    private restaurantService: RestaurantService,
-    private router: Router
-  ) {}
+  constructor(private restaurantService: RestaurantService) {}
+
+  goTo(step: number): void {
+    this.step.set(Math.max(0, Math.min(step, this.steps.length - 1)));
+    this.error.set('');
+    window.scrollTo({ top: 0 });
+  }
 
   private getSubmitErrorMessage(err: HttpErrorResponse): string {
     if (typeof err.error === 'string' && err.error.trim()) {
@@ -66,84 +68,15 @@ export class SuggestPlaceComponent {
     return 'Invio del suggerimento fallito. Per favore riprova.';
   }
 
-  formatRating(rating: number): string {
-    const rounded = Math.round(rating * 4) / 4;
-    const whole = Math.floor(rounded);
-    const remainder = +(rounded - whole).toFixed(2);
-    if (remainder === 0.25) return `${whole}+`;
-    if (remainder === 0.75) return `${whole + 1}-`;
-    return rounded.toFixed(1);
-  }
-
-  onNameBlur(): void {
-    const query = this.name().trim();
-    if (query.length < 2) {
-      this.similarRestaurants.set([]);
-      this.showDuplicateWarning.set(false);
-      this.googlePlaceSuggestions.set([]);
-      return;
-    }
-
-    this.checkingDuplicate.set(true);
-    this.restaurantService.searchRestaurants(query).subscribe({
-      next: (response) => {
-        this.checkingDuplicate.set(false);
-        this.similarRestaurants.set(response.restaurants);
-        this.showDuplicateWarning.set(response.restaurants.length > 0);
-
-        if (response.restaurants.length > 0) {
-          this.googlePlaceSuggestions.set([]);
-          return;
-        }
-
-        this.loadGooglePlaceSuggestions(query);
-      },
-      error: () => {
-        this.checkingDuplicate.set(false);
-        this.googlePlaceSuggestions.set([]);
-      }
-    });
-  }
-
-  dismissDuplicateWarning(): void {
-    this.showDuplicateWarning.set(false);
-  }
-
-  selectGooglePlaceSuggestion(suggestion: GooglePlaceSuggestion): void {
-    this.loadingGooglePlaces.set(true);
-    this.error.set('');
-
-    this.restaurantService.getGooglePlaceDetails(suggestion.placeId).subscribe({
-      next: (place) => {
-        this.name.set(place.name?.trim() || suggestion.mainText);
-        if (place.city?.trim()) {
-          this.address.set(place.city.trim());
-        }
-        if (place.mapsUrl?.trim()) {
-          this.googleMapsUrl.set(place.mapsUrl.trim());
-        }
-        this.googlePlaceSuggestions.set([]);
-        this.loadingGooglePlaces.set(false);
-      },
-      error: () => {
-        this.error.set('Impossibile recuperare i dettagli del luogo da Google Maps.');
-        this.loadingGooglePlaces.set(false);
-      }
-    });
-  }
-
   onSubmit(): void {
     if (!this.name().trim()) {
+      this.goTo(0);
       this.error.set('Il nome del luogo è obbligatorio.');
       return;
     }
-    if (
-      this.serviceRating() == null ||
-      this.priceRating() == null ||
-      this.menuRating() == null ||
-      !this.comment().trim() || this.comment().trim().length < 5
-    ) {
-      this.error.set('Compila tutti i campi della recensione (tutti obbligatori, commento minimo 5 caratteri).');
+    if (this.comment().trim().length < 5) {
+      this.goTo(3);
+      this.error.set('Scrivi un commento di almeno 5 caratteri.');
       return;
     }
 
@@ -152,7 +85,6 @@ export class SuggestPlaceComponent {
 
     const data = {
       name: this.name().trim(),
-      description: this.description().trim() || undefined,
       address: this.address().trim() || undefined,
       cuisine: this.cuisine().trim() || undefined,
       googleMapsUrl: this.googleMapsUrl().trim() || undefined,
@@ -173,20 +105,6 @@ export class SuggestPlaceComponent {
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
         this.error.set(this.getSubmitErrorMessage(err));
-      }
-    });
-  }
-
-  private loadGooglePlaceSuggestions(query: string): void {
-    this.loadingGooglePlaces.set(true);
-    this.restaurantService.getGooglePlaceSuggestions(query).subscribe({
-      next: (response) => {
-        this.googlePlaceSuggestions.set(response.suggestions || []);
-        this.loadingGooglePlaces.set(false);
-      },
-      error: () => {
-        this.googlePlaceSuggestions.set([]);
-        this.loadingGooglePlaces.set(false);
       }
     });
   }

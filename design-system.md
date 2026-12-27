@@ -134,9 +134,25 @@ Elementi cliccabili:
 - Spinner con accento primary (`text-[#6750a4] dark:text-[#d0bcff] animate-spin`)
 - Skeleton con `animate-pulse` e blocchi `bg-gray-100 dark:bg-white/5`
 
+## Material 3 Expressive (login e home)
+Per le schermate ridisegnate questi pattern sostituiscono card e bottoni canonici qui sopra:
+- Superfici tonali senza bordo, raggio `rounded-[1.75rem]`
+- Liste a segmenti: gap 3px, angoli ampi agli estremi e piccoli all'interno
+- Pulsanti con classe `.md-button` (pillola che si squadra alla pressione)
+- Forme `.shape-cookie`, `.shape-flower`, `.shape-clover` (in `styles.css`) per icone e posizioni
+- Movimento elastico con `var(--md-spring)`, sempre disattivato con `prefers-reduced-motion`
+- Titoli lunghi: `app-scrolling-title`, mai a capo
+- Stili condivisi delle pagine a elenco: `src/app/styles/m3-page.css` (`.group`, `.segment`, `.empty`, `.note`, `.enter`)
+- Classifiche (generale e personale): componente `app-ranking-board`
+- Aggiunta, modifica e suggerimento di un luogo: flusso a passaggi con i componenti in `components/place-form` e gli stili `m3-form.css` e `m3-flow.css`
+- Intestazioni di pagina e sezione: solo il titolo, senza etichette sopra né righe descrittive sotto
+- Home: ogni widget in un pannello a tinta appena accennata
+
 ## Navigazione
 - Desktop: top floating nav card con blur leggero
-- Mobile: bottom navigation fissa con safe area
+- Mobile: bottom navigation sospesa a pillola con indicatore sulla voce attiva (`navigation/bottom-nav.css`)
+- Posizione: usare `--mobile-nav-offset` e `--mobile-nav-top`, mai valori fissi; con la tastiera aperta la barra si nasconde
+- Flussi a passaggi: barra Indietro/Avanti fissa sopra la navigazione, mai in coda al contenuto
 - Variabile globale disponibile: `--mobile-bottom-safe-space`
 - Su mobile, il contenuto sotto `app-navigation` riceve padding bottom automatico
 
@@ -172,18 +188,14 @@ In nuove implementazioni, prendere come riferimento soprattutto:
 Questi pattern esistono nel codice ma non vanno usati come base per nuove UI:
 
 1. Palette indigo non coerente col primary viola
-- Esempi: login e loader root con `indigo-*`
+- Esempi: loader root e alcune schermate non ancora aggiornate con `indigo-*`
 - Motivo: rompe la coerenza cromatica primaria del prodotto
 
-2. Blocchi CSS markdown duplicati e confliggenti in updates
-- In `updates.component.css` ci sono regole duplicate per `.markdown-content` (set violet + set indigo)
-- Motivo: rischio inconsistenza visiva e override imprevedibili
-
-3. Uso estensivo di `::ng-deep` fuori da casi strettamente necessari
+2. Uso estensivo di `::ng-deep` fuori da casi strettamente necessari
 - Ammesso solo quando non c e alternativa pratica (es. rendering markdown esterno)
 
-4. Surface troppo elevate senza motivo UX
-- Evitare `shadow-2xl` e combinazioni heavy se non in schermate isolate (es. login attuale)
+3. Surface troppo elevate senza motivo UX
+- Evitare `shadow-2xl` e combinazioni heavy se non in schermate isolate (es. login)
 
 ## Regole operative per AI (obbligatorie)
 Quando generi o modifichi UI in questo progetto:

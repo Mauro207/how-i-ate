@@ -1,26 +1,37 @@
-import { Component, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, computed, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RestaurantService, RankingItem } from '../../services/restaurant.service';
+import { readHomeCache, writeHomeCache } from '../../services/home-cache';
 import { NavigationComponent } from '../navigation/navigation.component';
+import { RankingBoardComponent } from '../ranking-board/ranking-board.component';
 
 @Component({
   selector: 'app-rankings',
   standalone: true,
-  imports: [CommonModule, NavigationComponent],
+  imports: [NavigationComponent, RankingBoardComponent],
   templateUrl: './rankings.component.html',
-  styleUrl: './rankings.component.css'
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RankingsComponent implements OnInit {
-  rankings = signal<RankingItem[]>([]);
-  filtered = signal<RankingItem[]>([]);
-  totalCount = signal(0);
-  loading = signal(true);
+  // La classifica già vista in home compare subito, poi viene aggiornata
+  private readonly cached = readHomeCache<RankingItem[]>('rankings');
+  rankings = signal<RankingItem[]>(this.cached ?? []);
+  loading = signal(!this.cached);
   error = signal('');
   private retryAttempted = false;
   showFilters = signal(false);
-  availableCuisines = signal<string[]>([]);
   includedCuisines = signal<Set<string>>(new Set());
+
+  availableCuisines = computed(() =>
+    [...new Set(this.rankings().flatMap((r) => (r.cuisine ? [r.cuisine] : [])))].sort()
+  );
+
+  filtered = computed(() => {
+    const included = this.includedCuisines();
+    return included.size === 0
+      ? this.rankings()
+      : this.rankings().filter((r) => !!r.cuisine && included.has(r.cuisine));
+  });
 
   constructor(
     private restaurantService: RestaurantService,
@@ -34,17 +45,12 @@ export class RankingsComponent implements OnInit {
   }
 
   loadRankings(): void {
-    this.loading.set(true);
+    this.loading.set(!this.cached);
     this.error.set('');
     this.restaurantService.getGlobalRankings().subscribe({
       next: (response) => {
         this.rankings.set(response.rankings);
-        const cuisines = new Set<string>();
-        response.rankings.forEach((r) => {
-          if (r.cuisine) cuisines.add(r.cuisine);
-        });
-        this.availableCuisines.set(Array.from(cuisines).sort());
-        this.applyFilters();
+        writeHomeCache('rankings', response.rankings);
         this.loading.set(false);
         this.retryAttempted = false;
       },
@@ -53,16 +59,13 @@ export class RankingsComponent implements OnInit {
           this.retryAttempted = true;
           setTimeout(() => this.loadRankings(), 2000);
         } else {
-          this.error.set(this.httpErrorMessage(err, 'Caricamento della classifica fallito'));
+          // Con dati in cache si continua a mostrare quelli
+          if (!this.cached) this.error.set(this.httpErrorMessage(err, 'Caricamento della classifica fallito'));
           this.loading.set(false);
           this.retryAttempted = false;
         }
       }
     });
-  }
-
-  viewRestaurant(restaurantId: string): void {
-    this.router.navigate(['/restaurants', restaurantId]);
   }
 
   private httpErrorMessage(err: any, context: string): string {
@@ -87,17 +90,6 @@ export class RankingsComponent implements OnInit {
     return err.error?.message || `${context} (codice: ${err.status ?? 'nessuna risposta'}).`;
   }
 
-  formatRating(rating: number): string {
-    const rounded = Math.round(rating * 4) / 4;
-    const whole = Math.floor(rounded);
-    const remainder = +(rounded - whole).toFixed(2);
-
-    if (remainder === 0.25) return `${whole}+`;
-    if (remainder === 0.75) return `${whole + 1}-`;
-
-    return rounded.toFixed(1);
-  }
-
   toggleFilters(): void {
     this.showFilters.set(!this.showFilters());
     this.persistFiltersToQueryParams();
@@ -107,25 +99,7 @@ export class RankingsComponent implements OnInit {
     const included = new Set(this.includedCuisines());
     included.has(cuisine) ? included.delete(cuisine) : included.add(cuisine);
     this.includedCuisines.set(included);
-    this.applyFilters();
     this.persistFiltersToQueryParams();
-  }
-
-  isCuisineIncluded(cuisine: string): boolean {
-    return this.includedCuisines().has(cuisine);
-  }
-
-  applyFilters(): void {
-    const included = this.includedCuisines();
-    const all = this.rankings();
-    if (included.size === 0) {
-      this.filtered.set(all);
-      this.totalCount.set(all.length);
-      return;
-    }
-    const filtered = all.filter((r) => r.cuisine && included.has(r.cuisine));
-    this.filtered.set(filtered);
-    this.totalCount.set(filtered.length);
   }
 
   private restoreFiltersFromQueryParams(): void {

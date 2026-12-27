@@ -1,0 +1,78 @@
+/* Lilla tenue: il blocco delle novità */
+:host { display: block; padding: 1rem 0.75rem 0.75rem; border-radius: 2rem; background: #ede7fb; }
+
+.title-badge { position: relative; display: grid; place-items: center; width: 3rem; height: 3rem; flex-shrink: 0; color: #4527a0; }
+.title-shape { position: absolute; inset: 0; background: #dcceff; }
+.title-badge svg { position: relative; width: 1.5rem; height: 1.5rem; }
+
+/* Lista a segmenti: angoli ampi fuori, piccoli tra un elemento e l'altro */
+.group-list { display: flex; flex-direction: column; gap: 3px; }
+
+.segment {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.875rem 1rem;
+  border-radius: 0.5rem;
+  color: var(--md-on-surface);
+}
+
+.group-list > :first-child .segment, .group-list > .segment:first-child { border-top-left-radius: 1.75rem; border-top-right-radius: 1.75rem; }
+.group-list > :last-child .segment, .group-list > .segment:last-child { border-bottom-left-radius: 1.75rem; border-bottom-right-radius: 1.75rem; }
+
+.interactive {
+  background: #fff;
+  transition: border-radius 0.35s var(--md-spring), transform 0.35s var(--md-spring), background-color 0.2s;
+}
+
+.interactive:hover { background: #f3eeff; }
+.interactive:active { border-radius: 1.75rem !important; transform: scale(0.98); }
+.interactive:focus-visible { outline: 3px solid var(--md-primary); outline-offset: -3px; }
+
+
+.leading {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  flex-shrink: 0;
+}
+
+/* La forma ruota leggermente al tocco, l'icona resta ferma */
+.badge { position: absolute; inset: 0; transition: rotate 0.5s var(--md-spring); }
+.interactive:active .badge { rotate: 45deg; }
+
+.tone-violet { background: #eaddff; }
+.tone-warm { background: #ffdf9e; }
+.tone-rose { background: #ffd9e3; }
+.leading { color: #21005d; }
+.tone-warm + app-cuisine-icon { color: #4a2f00; }
+.tone-rose + app-cuisine-icon { color: #5e1133; }
+
+.name { font-size: 1rem; font-weight: 700; }
+
+.address, .chevron { color: var(--md-on-surface-variant); }
+
+.entry { animation: enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(0.75rem); }
+}
+
+@media (prefers-color-scheme: dark) {
+  :host { background: #24212d; }
+  .title-badge { color: #eaddff; }
+  .title-shape { background: #433566; }
+  .interactive { background: #2b2930; }
+  .interactive:hover { background: #36333d; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry { animation: none; }
+  .interactive, .badge { transition: none; }
+}
+
+@media (min-width: 1024px) {
+  :host { align-self: start; }
+}

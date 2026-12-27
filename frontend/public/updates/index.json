@@ -1,6 +1,10 @@
 {
   "files": [
     {
+      "title": "v2.0 - Nuovo design e prestazioni migliorate",
+      "file": "v2.0.md"
+    },
+    {
       "title": "v1.2.1 - Suggerimenti da Google Maps e miglioramenti vari",
       "file": "v1.2.1.md"
     },

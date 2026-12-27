@@ -1,30 +1,33 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AuthService, UserProfile } from '../../services/auth.service';
 import { RestaurantService } from '../../services/restaurant.service';
 import { NavigationComponent } from '../navigation/navigation.component';
 import { InviteComponent } from '../invite/invite.component';
-import { LoadingIndicatorComponent } from '../loading-indicator/loading-indicator.component';
+import { ScrollingTitleComponent } from '../scrolling-title/scrolling-title.component';
 
 @Component({
   selector: 'app-user-profile',
   standalone: true,
-  imports: [CommonModule, NavigationComponent, InviteComponent, LoadingIndicatorComponent],
+  imports: [NavigationComponent, InviteComponent, ScrollingTitleComponent],
   templateUrl: './user-profile.component.html',
-  styleUrl: './user-profile.component.css'
+  styleUrl: './user-profile.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class UserProfileComponent implements OnInit, OnDestroy {
   profile = signal<UserProfile | null>(null);
-  loading = signal(true);
   error = signal('');
   userId = signal('');
   fallbackUsername = signal('');
 
   displayName = computed(() => {
     const user = this.profile()?.user;
-    if (!user) return this.fallbackUsername() || 'Utente';
+    if (!user) {
+      // Sul proprio profilo il nome è già noto, senza aspettare il server
+      const own = this.isOwnProfile() ? this.authService.currentUser() : null;
+      return own?.displayName?.trim() || this.fallbackUsername() || 'Utente';
+    }
     return user.displayName?.trim() ? user.displayName : user.username;
   });
 
@@ -43,7 +46,6 @@ export class UserProfileComponent implements OnInit, OnDestroy {
 
       if (!userId) {
         this.error.set('Utente non trovato');
-        this.loading.set(false);
         return;
       }
 
@@ -58,13 +60,12 @@ export class UserProfileComponent implements OnInit, OnDestroy {
   }
 
   loadProfile(userId: string): void {
-    this.loading.set(true);
+    this.profile.set(null);
     this.error.set('');
 
     this.authService.getUserProfile(userId).subscribe({
       next: profile => {
         this.profile.set(profile);
-        this.loading.set(false);
       },
       error: err => {
         if (err.status === 404) {
@@ -73,7 +74,6 @@ export class UserProfileComponent implements OnInit, OnDestroy {
         }
 
         this.error.set('Errore nel caricamento del profilo');
-        this.loading.set(false);
       }
     });
   }
@@ -113,11 +113,9 @@ export class UserProfileComponent implements OnInit, OnDestroy {
             suggestedPlaceCount: null
           }
         });
-        this.loading.set(false);
       },
       error: () => {
         this.error.set('Utente non trovato');
-        this.loading.set(false);
       }
     });
   }

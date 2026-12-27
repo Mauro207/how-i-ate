@@ -1,49 +1,35 @@
 import { Routes } from '@angular/router';
-import { LoginComponent } from './components/login/login.component';
-import { RegisterComponent } from './components/register/register.component';
-import { RestaurantsComponent } from './components/restaurants/restaurants.component';
-import { RestaurantCreateComponent } from './components/restaurant-create/restaurant-create.component';
-import { RestaurantDetailComponent } from './components/restaurant-detail/restaurant-detail.component';
-import { NavigationComponent } from './components/navigation/navigation.component';
-import { SettingsComponent } from './components/settings/settings.component';
-import { UserRankingsComponent } from './components/user-rankings/user-rankings.component';
-import { UserProfileComponent } from './components/user-profile/user-profile.component';
-import { UsersComponent } from './components/users/users.component';
-import { RankingsComponent } from './components/rankings/rankings.component';
-import { SuggestPlaceComponent } from './components/suggest-place/suggest-place.component';
-import { SuggestionsComponent } from './components/suggestions/suggestions.component';
-import { SearchComponent } from './components/search/search.component';
-import { UpdatesComponent } from './components/updates/updates.component';
 import { authGuard } from './guards/auth.guard';
 import { superadminGuard } from './guards/superadmin.guard';
 import { adminGuard } from './guards/admin.guard';
 import { guestGuard } from './guards/guest.guard';
 
 
+// Ogni pagina è un file separato, scaricato quando serve (e poi in background)
 export const routes: Routes = [
   { path: '', redirectTo: '/restaurants', pathMatch: 'full' },
-  { path: 'login', component: LoginComponent, canActivate: [guestGuard] },
-  { path: 'register', component: RegisterComponent, canActivate: [guestGuard] },
-  { path: 'restaurants', component: RestaurantsComponent, canActivate: [authGuard] },
-  { path: 'restaurants/create', component: RestaurantCreateComponent, canActivate: [authGuard, adminGuard] },
-  { path: 'restaurants/:id/edit', component: RestaurantCreateComponent, canActivate: [authGuard, adminGuard] },
-  { path: 'restaurants/suggest', component: SuggestPlaceComponent, canActivate: [authGuard] },
-  { path: 'restaurants/:id', component: RestaurantDetailComponent, canActivate: [authGuard] },
-  { path: 'rankings', component: RankingsComponent, canActivate: [authGuard] },
-  { path: 'search', component: SearchComponent, canActivate: [authGuard] },
-  { path: 'settings', component: SettingsComponent, canActivate: [authGuard] },
-  { path: 'updates', component: UpdatesComponent, canActivate: [authGuard] },
+  { path: 'login', loadComponent: () => import('./components/login/login.component').then((m) => m.LoginComponent), canActivate: [guestGuard] },
+  { path: 'register', loadComponent: () => import('./components/register/register.component').then((m) => m.RegisterComponent), canActivate: [guestGuard] },
+  { path: 'restaurants', loadComponent: () => import('./components/restaurants/restaurants.component').then((m) => m.RestaurantsComponent), canActivate: [authGuard] },
+  { path: 'restaurants/create', loadComponent: () => import('./components/restaurant-create/restaurant-create.component').then((m) => m.RestaurantCreateComponent), canActivate: [authGuard, adminGuard] },
+  { path: 'restaurants/:id/edit', loadComponent: () => import('./components/restaurant-create/restaurant-create.component').then((m) => m.RestaurantCreateComponent), canActivate: [authGuard, adminGuard] },
+  { path: 'restaurants/suggest', loadComponent: () => import('./components/suggest-place/suggest-place.component').then((m) => m.SuggestPlaceComponent), canActivate: [authGuard] },
+  { path: 'restaurants/:id', loadComponent: () => import('./components/restaurant-detail/restaurant-detail.component').then((m) => m.RestaurantDetailComponent), canActivate: [authGuard] },
+  { path: 'rankings', loadComponent: () => import('./components/rankings/rankings.component').then((m) => m.RankingsComponent), canActivate: [authGuard] },
+  { path: 'search', loadComponent: () => import('./components/search/search.component').then((m) => m.SearchComponent), canActivate: [authGuard] },
+  { path: 'settings', loadComponent: () => import('./components/settings/settings.component').then((m) => m.SettingsComponent), canActivate: [authGuard] },
+  { path: 'updates', loadComponent: () => import('./components/updates/updates.component').then((m) => m.UpdatesComponent), canActivate: [authGuard] },
 
-  { path: 'profile/:userId', component: UserProfileComponent, canActivate: [authGuard] },
-  { path: 'profile/:userId/:username', component: UserProfileComponent, canActivate: [authGuard] },
+  { path: 'profile/:userId', loadComponent: () => import('./components/user-profile/user-profile.component').then((m) => m.UserProfileComponent), canActivate: [authGuard] },
+  { path: 'profile/:userId/:username', loadComponent: () => import('./components/user-profile/user-profile.component').then((m) => m.UserProfileComponent), canActivate: [authGuard] },
 
   // Nuova rotta canonical (solo userId)
-  { path: 'user-rankings/:userId', component: UserRankingsComponent, canActivate: [authGuard] },
+  { path: 'user-rankings/:userId', loadComponent: () => import('./components/user-rankings/user-rankings.component').then((m) => m.UserRankingsComponent), canActivate: [authGuard] },
 
   // Rotta legacy/compat (userId + username)
-  { path: 'user-rankings/:userId/:username', component: UserRankingsComponent, canActivate: [authGuard] },
+  { path: 'user-rankings/:userId/:username', loadComponent: () => import('./components/user-rankings/user-rankings.component').then((m) => m.UserRankingsComponent), canActivate: [authGuard] },
 
-  { path: 'users', component: UsersComponent, canActivate: [authGuard, superadminGuard] },
-  { path: 'suggestions', component: SuggestionsComponent, canActivate: [authGuard, adminGuard] },
+  { path: 'users', loadComponent: () => import('./components/users/users.component').then((m) => m.UsersComponent), canActivate: [authGuard, superadminGuard] },
+  { path: 'suggestions', loadComponent: () => import('./components/suggestions/suggestions.component').then((m) => m.SuggestionsComponent), canActivate: [authGuard, adminGuard] },
   { path: '**', redirectTo: '/login' }
 ];

@@ -1,0 +1,50 @@
+.count { position: absolute; top: -0.25rem; right: -0.25rem; display: grid; place-items: center; min-width: 1.25rem; height: 1.25rem; font-size: 0.75rem; font-weight: 800; color: #fff; background: #b3261e; border-radius: 999px; }
+.filters { margin-bottom: 0.75rem; padding: 1rem; background: #fff; border-radius: 1.75rem; }
+.filter-chip { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.5rem; padding: 0 1rem; font-size: 0.875rem; font-weight: 700; background: #f3eeff; }
+.filter-chip[aria-pressed='true'] { color: #fff; background: #6750a4; border-radius: 0.875rem; }
+
+.card { display: flex; flex-direction: column; height: 100%; min-width: 0; padding: 0.875rem; border-radius: 1.75rem; color: var(--md-on-surface); transition: border-radius 0.35s var(--md-spring), transform 0.35s var(--md-spring); }
+.card:active { border-radius: 2.25rem; transform: scale(0.97); }
+.card:focus-visible, .row:focus-visible { outline: 3px solid var(--md-primary); outline-offset: -3px; border-radius: inherit; }
+
+/* Podio: tinte piene senza bordi, l'accento colora medaglia e stella */
+.gold { --accent: #7c5800; background: #ffdf9e; }
+.silver { --accent: #575e71; background: #e1e2ec; }
+.bronze { --accent: #8f4c24; background: #ffdbc8; }
+.medal { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; flex-shrink: 0; font-weight: 900; color: #fff; background: var(--accent); }
+.info { min-width: 0; margin: 0.75rem 0 0.5rem; }
+.name { font-weight: 800; }
+.score { display: flex; align-items: center; gap: 0.25rem; flex-shrink: 0; font-weight: 900; }
+.score small { font-size: 0.6875rem; font-weight: 500; color: var(--md-on-surface-variant); }
+.card .score { margin-top: auto; font-size: 1.25rem; }
+.star { color: var(--accent); }
+
+.leader { flex-direction: row; align-items: center; gap: 0.875rem; padding: 1.5rem 1rem; }
+.leader .medal { width: 3.5rem; height: 3.5rem; font-size: 1.5rem; }
+.leader .info { flex: 1; margin: 0; }
+.leader .name { font-size: 1.25rem; }
+.leader .score { margin: 0; flex-direction: column; gap: 0; font-size: 1.75rem; }
+.leader .score svg { width: 1.5rem; height: 1.5rem; }
+
+.row { display: flex; align-items: center; gap: 0.75rem; min-height: 4.25rem; padding: 0.625rem 1rem; }
+.row:active { background: rgba(103, 80, 164, 0.12); }
+.position { display: grid; place-items: center; width: 2rem; height: 2rem; flex-shrink: 0; font-size: 0.875rem; font-weight: 800; color: var(--md-on-surface-variant); background: #f3eeff; border-radius: 999px; }
+.row .score { color: var(--md-primary); }
+
+.chip { display: inline-block; max-width: 100%; margin-top: 0.25rem; padding: 0.125rem 0.5rem; overflow: hidden; font-size: 0.6875rem; font-weight: 700; white-space: nowrap; text-overflow: ellipsis; color: var(--md-on-primary-container); background: var(--md-primary-container); border-radius: 999px; }
+.card .chip { color: var(--accent); background: rgba(255, 255, 255, 0.6); }
+
+@media (prefers-color-scheme: dark) {
+  .filters { background: #2b2930; }
+  .filter-chip, .position { background: #383342; }
+  .filter-chip[aria-pressed='true'] { background: #6750a4; }
+  .gold { --accent: #f6be48; background: #4a3800; }
+  .silver { --accent: #c0c6dc; background: #3f4759; }
+  .bronze { --accent: #ffb68c; background: #5c2e10; }
+  .medal { color: #1c1b1f; }
+  .card .chip { background: rgba(0, 0, 0, 0.28); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+}

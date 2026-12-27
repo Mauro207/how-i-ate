@@ -1,29 +1,36 @@
-import { Component, OnInit, OnDestroy, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, computed, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { RestaurantService, UserRankingItem } from '../../services/restaurant.service';
 import { NavigationComponent } from '../navigation/navigation.component';
-import { getStarArray } from '../../utils/rating.utils';
-import { LoadingIndicatorComponent } from '../loading-indicator/loading-indicator.component';
+import { RankingBoardComponent } from '../ranking-board/ranking-board.component';
 
 @Component({
   selector: 'app-user-rankings',
   standalone: true,
-  imports: [CommonModule, NavigationComponent, LoadingIndicatorComponent],
+  imports: [NavigationComponent, RankingBoardComponent],
   templateUrl: './user-rankings.component.html',
-  styleUrl: './user-rankings.component.css'
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class UserRankingsComponent implements OnInit, OnDestroy {
-  rankings = signal<UserRankingItem[]>([]);
   allRankings = signal<UserRankingItem[]>([]);
   loading = signal(true);
   error = signal('');
   userId = signal('');
   username = signal('');
   showFilters = signal(false);
-  availableCuisines = signal<string[]>([]);
   includedCuisines = signal<Set<string>>(new Set());
+
+  availableCuisines = computed(() =>
+    [...new Set(this.allRankings().flatMap((r) => (r.cuisine ? [r.cuisine] : [])))].sort()
+  );
+
+  rankings = computed(() => {
+    const included = this.includedCuisines();
+    return included.size === 0
+      ? this.allRankings()
+      : this.allRankings().filter((r) => !!r.cuisine && included.has(r.cuisine));
+  });
   private readonly DEFAULT_USERNAME = 'Utente';
   private routeSubscription?: Subscription;
 
@@ -62,15 +69,11 @@ export class UserRankingsComponent implements OnInit, OnDestroy {
 
   loadUserRankings(userId: string): void {
     this.loading.set(true);
+    this.error.set('');
+    this.allRankings.set([]);
     this.restaurantService.getUserRankings(userId).subscribe({
       next: (response) => {
         this.allRankings.set(response.rankings);
-        const cuisines = new Set<string>();
-        response.rankings.forEach(r => {
-          if (r.cuisine) cuisines.add(r.cuisine);
-        });
-        this.availableCuisines.set(Array.from(cuisines).sort());
-        this.applyFilters();
         this.loading.set(false);
       },
       error: (err) => {
@@ -81,14 +84,6 @@ export class UserRankingsComponent implements OnInit, OnDestroy {
         this.loading.set(false);
       }
     });
-  }
-
-  viewRestaurant(restaurantId: string): void {
-    this.router.navigate(['/restaurants', restaurantId]);
-  }
-
-  getStarArray(rating: number): number[] {
-    return getStarArray(rating);
   }
 
   toggleFilters(): void {
@@ -104,38 +99,7 @@ export class UserRankingsComponent implements OnInit, OnDestroy {
       included.add(cuisine);
     }
     this.includedCuisines.set(included);
-    this.applyFilters();
     this.persistFiltersToQueryParams();
-  }
-
-  isCuisineIncluded(cuisine: string): boolean {
-    return this.includedCuisines().has(cuisine);
-  }
-
-  formatRating(rating: number): string {
-    const rounded = Math.round(rating * 4) / 4;
-    const whole = Math.floor(rounded);
-    const remainder = +(rounded - whole).toFixed(2);
-
-    if (remainder === 0.25) return `${whole}+`;
-    if (remainder === 0.75) return `${whole + 1}-`;
-
-    return rounded.toFixed(1);
-  }
-
-  applyFilters(): void {
-    const included = this.includedCuisines();
-    // If no cuisines are selected, show all
-    if (included.size === 0) {
-      this.rankings.set(this.allRankings());
-      return;
-    }
-    // Otherwise, show only selected cuisines
-    const filtered = this.allRankings().filter(r => {
-      if (!r.cuisine) return false;
-      return included.has(r.cuisine);
-    });
-    this.rankings.set(filtered);
   }
 
   private restoreFiltersFromQueryParams(): void {

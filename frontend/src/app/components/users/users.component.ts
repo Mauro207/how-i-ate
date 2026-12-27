@@ -1,8 +1,7 @@
-import { Component, HostListener, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, HostListener, OnInit, computed, signal } from '@angular/core';
 import { AuthService, User } from '../../services/auth.service';
 import { NavigationComponent } from '../navigation/navigation.component';
+import { ScrollingTitleComponent } from '../scrolling-title/scrolling-title.component';
 
 interface FeedbackEntry {
   type: 'success' | 'error';
@@ -12,9 +11,10 @@ interface FeedbackEntry {
 @Component({
   selector: 'app-users',
   standalone: true,
-  imports: [CommonModule, FormsModule, NavigationComponent],
+  imports: [NavigationComponent, ScrollingTitleComponent],
   templateUrl: './users.component.html',
-  styleUrls: ['./users.component.css']
+  styleUrls: ['../../styles/m3-page.css', './users.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class UsersComponent implements OnInit {
   users = signal<User[]>([]);
@@ -27,6 +27,13 @@ export class UsersComponent implements OnInit {
   successMessage = signal('');
   passwordInputs = signal<Record<string, string>>({});
   feedback = signal<Record<string, FeedbackEntry>>({});
+  openId = signal<string | null>(null);
+
+  roleCounts = computed(() =>
+    ['superadmin', 'admin', 'user']
+      .map((role) => ({ role, count: this.users().filter((u) => u.role === role).length }))
+      .filter((entry) => entry.count > 0)
+  );
 
   constructor(private authService: AuthService) {}
 
@@ -47,6 +54,10 @@ export class UsersComponent implements OnInit {
         this.loading.set(false);
       }
     });
+  }
+
+  toggleUser(userId: string): void {
+    this.openId.update((current) => (current === userId ? null : userId));
   }
 
   onPasswordInput(userId: string, value: string): void {

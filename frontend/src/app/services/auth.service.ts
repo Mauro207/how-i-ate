@@ -5,6 +5,7 @@ import { BehaviorSubject, Observable, tap } from 'rxjs';
 import { timeout } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { TokenStorageService } from './token-storage.service';
+import { clearHomeCache } from './home-cache';
 
 export interface User {
   id: string;
@@ -158,6 +159,7 @@ export class AuthService {
   logout(): void {
     this.tokenStorage.clearToken();
     this.clearCachedUser();
+    clearHomeCache();
     this.currentUser.set(null);
     this.isAuthenticated.set(false);
     this.router.navigate(['/login']);

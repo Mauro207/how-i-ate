@@ -5,14 +5,15 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { NavigationComponent } from '../navigation/navigation.component'; 
 import { NotificationService } from '../../services/notification.service';
+import { ScrollingTitleComponent } from '../scrolling-title/scrolling-title.component';
 
 
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule, NavigationComponent],
+  imports: [CommonModule, FormsModule, NavigationComponent, ScrollingTitleComponent],
   templateUrl: './settings.component.html',
-  styleUrl: './settings.component.css'
+  styleUrls: ['./settings.component.css', './settings.controls.css']
 })
 export class SettingsComponent implements OnInit {
   displayName = '';

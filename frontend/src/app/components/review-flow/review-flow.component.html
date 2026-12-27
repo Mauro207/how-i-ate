@@ -1,0 +1,222 @@
+<div class="backdrop" (click)="close()">
+  <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="review-dialog-title" (click)="$event.stopPropagation()">
+    <header class="flex items-center gap-3 px-4 pb-3 sm:px-6">
+      <button
+        #closeButton
+        type="button"
+        (click)="close()"
+        [disabled]="submitting()"
+        class="flex items-center justify-center w-12 h-12 shrink-0 md-button tonal disabled:opacity-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6750a4]/40"
+        aria-label="Chiudi recensione"
+      >
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+      <div class="min-w-0">
+        <h3 id="review-dialog-title" class="text-lg font-extrabold text-gray-900 truncate dark:text-white">
+          @if (published()) {
+            Recensione pubblicata
+          } @else {
+            {{ review() ? 'Modifica recensione' : 'Recensisci' }} {{ restaurantName() }}
+          }
+        </h3>
+      </div>
+    </header>
+
+    <nav class="flex gap-1.5 px-4 sm:px-6" aria-label="Avanzamento recensione">
+      @for (item of REVIEW_STEPS; track item.label; let index = $index) {
+        <button
+          type="button"
+          class="progress"
+          [class.done]="published() || index <= step()"
+          [class.current]="!published() && index === step()"
+          (click)="goTo(index)"
+          [disabled]="published() || index > step()"
+          [attr.aria-current]="!published() && index === step() ? 'step' : null"
+          [attr.aria-label]="published() ? item.label + ': completato' : 'Passaggio ' + (index + 1) + ': ' + item.label"
+        >
+          <span class="bar"></span>
+          <span class="block text-[11px] font-bold truncate">{{ item.label }}</span>
+        </button>
+      }
+    </nav>
+
+    <form class="flex flex-col flex-1 min-h-0" (ngSubmit)="submit()">
+      <div class="content">
+        @if (published()) {
+          <div class="flex flex-col items-center m-auto text-center step-view" role="status" aria-live="polite">
+            <span class="flex items-center justify-center w-28 h-28 success-shape" aria-hidden="true">
+              <span class="absolute inset-0 shape-cookie bg-[#6750a4] dark:bg-[#d0bcff]"></span>
+              <svg class="relative w-12 h-12 text-white dark:text-[#21005d]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m6.5 12.5 3.5 3.5 7.5-8" />
+              </svg>
+            </span>
+            <h4 class="max-w-md mt-6 text-3xl font-extrabold leading-tight tracking-tight text-gray-900 dark:text-white">
+              Grazie per aver condiviso la tua esperienza!
+            </h4>
+            <p class="max-w-md mt-3 text-gray-600 dark:text-gray-300">
+              La tua recensione su <strong>{{ restaurantName() }}</strong> è ora visibile alla community.
+            </p>
+            <div class="w-full max-w-sm p-5 mt-6 tonal rounded-[1.75rem]" aria-label="Riepilogo della recensione pubblicata">
+              <span class="text-xs font-bold tracking-widest uppercase">La tua valutazione</span>
+              <strong class="block mt-1 text-5xl font-black">{{ formatRating(average()) }}<small class="text-sm opacity-60">/10</small></strong>
+              <div class="grid grid-cols-3 gap-2 mt-4">
+                @for (item of REVIEW_STEPS.slice(0, 3); track item.label; let index = $index) {
+                  <span class="flex flex-col py-2 text-xs bg-white/70 rounded-2xl dark:bg-black/20">
+                    {{ item.label }} <b class="text-lg">{{ ratings()[index] }}</b>
+                  </span>
+                }
+              </div>
+            </div>
+          </div>
+        } @else {
+          @for (active of [activeStep()]; track active.label) {
+            <div class="flex flex-col flex-1 step-view">
+              <div class="intro">
+                <span class="emoji">
+                  <span class="emoji-shape" [class]="active.shape"></span>
+                  <img [src]="active.image" [alt]="active.imageAlt" width="320" height="320" />
+                </span>
+                <h4 class="mt-3 text-4xl font-black tracking-tight text-gray-900 dark:text-white">{{ active.label }}</h4>
+              </div>
+
+              @if (error()) {
+                <div class="px-4 py-3 mt-4 text-sm text-red-700 rounded-2xl bg-red-50 dark:bg-red-500/20 dark:text-red-200" role="alert">
+                  {{ error() }}
+                </div>
+              }
+
+              @if (step() < 3) {
+                <div class="w-full max-w-xl pt-5 mx-auto mt-auto">
+                  <div class="flex items-center justify-between gap-4 px-1">
+                    <div>
+                      <p class="text-xs font-semibold tracking-wide text-gray-500 uppercase dark:text-gray-400">Il tuo voto</p>
+                      <p class="text-lg font-extrabold text-[#4a3880] dark:text-[#d0bcff]">{{ ratingDescription(currentRating()) }}</p>
+                    </div>
+                    <p class="text-6xl font-black leading-none text-[#6750a4] dark:text-[#d0bcff]" aria-live="polite">
+                      {{ currentRating() }}<span class="text-sm font-semibold text-gray-400">/10</span>
+                    </p>
+                  </div>
+
+                  <div class="grid grid-cols-5 gap-2 mt-4" role="radiogroup" [attr.aria-label]="'Voto ' + active.label">
+                    @for (value of RATING_VALUES; track value) {
+                      <button
+                        type="button"
+                        role="radio"
+                        class="choice"
+                        [class.selected]="currentRating() === value"
+                        [attr.aria-checked]="currentRating() === value"
+                        [attr.aria-label]="value + ' su 10'"
+                        (click)="rate(value)"
+                      >
+                        {{ value }}
+                      </button>
+                    }
+                  </div>
+                  <div class="flex justify-between px-1 mt-2 text-xs font-medium text-gray-500 dark:text-gray-400">
+                    <span>Per niente</span>
+                    <span>Eccellente</span>
+                  </div>
+
+                  <div class="p-4 mt-4 text-xs tonal rounded-3xl">
+                    <div class="flex items-center gap-3" aria-live="polite" aria-atomic="true">
+                      <span class="whitespace-nowrap">Media attuale <strong class="text-sm">{{ formatRating(average()) }}</strong>/10</span>
+                      <span class="flex-1 h-2 overflow-hidden rounded-full bg-white/80 dark:bg-black/30" aria-hidden="true">
+                        <span class="average-fill" [style.width.%]="average() * 10"></span>
+                      </span>
+                    </div>
+                    <p class="mt-1 opacity-75">Servizio {{ ratings()[0] }} · Prezzo {{ ratings()[1] }} · Menu {{ ratings()[2] }}</p>
+                  </div>
+                </div>
+              } @else {
+                <div class="w-full max-w-xl pt-5 mx-auto">
+                  <label for="review-comment" class="sr-only">Commento</label>
+                  <textarea
+                    id="review-comment"
+                    name="comment"
+                    rows="5"
+                    required
+                    [ngModel]="comment()"
+                    (ngModelChange)="comment.set($event)"
+                    [minlength]="COMMENT_MIN_LENGTH"
+                    [maxlength]="COMMENT_MAX_LENGTH"
+                    [disabled]="submitting()"
+                    class="w-full px-4 py-4 text-base text-gray-900 placeholder-gray-500 border-2 border-transparent resize-none rounded-3xl bg-[#f3eeff] dark:bg-white/[0.07] dark:text-white dark:placeholder-gray-400 focus:outline-none focus:border-[#6750a4] dark:focus:border-[#d0bcff] disabled:opacity-50"
+                    placeholder="Com'era l'atmosfera? Cosa consiglieresti di provare?"
+                  ></textarea>
+                  <div class="flex justify-between gap-4 px-2 text-xs text-gray-500 dark:text-gray-400">
+                    <span>
+                      @if (commentLength() > 0 && commentLength() < COMMENT_MIN_LENGTH) {
+                        Minimo {{ COMMENT_MIN_LENGTH }} caratteri
+                      } @else {
+                        Aggiungi dettagli utili agli altri
+                      }
+                    </span>
+                    <span>{{ commentLength() }}/{{ COMMENT_MAX_LENGTH }}</span>
+                  </div>
+
+                  <div class="flex items-end justify-between gap-4 px-1 mt-5">
+                    <div>
+                      <p class="text-xs font-semibold tracking-wide text-gray-500 uppercase dark:text-gray-400">Riepilogo voti</p>
+                      <p class="text-xs text-gray-500 dark:text-gray-400">Tocca un voto per modificarlo</p>
+                    </div>
+                    <span class="text-xs font-semibold text-gray-600 dark:text-gray-300">Media <strong class="text-base">{{ formatRating(average()) }}</strong>/10</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2 mt-2">
+                    @for (item of REVIEW_STEPS.slice(0, 3); track item.label; let index = $index) {
+                      <button
+                        type="button"
+                        class="flex flex-col items-start p-3 text-left md-button tonal focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6750a4]/40"
+                        (click)="goTo(index)"
+                        [attr.aria-label]="'Modifica il voto: ' + item.label"
+                      >
+                        <span class="flex items-center justify-between w-full text-xs font-semibold">
+                          {{ item.label }}
+                          <svg class="w-4 h-4 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m16.9 3.7 3.4 3.4M5 19l3.7-.7L19.6 7.4a1.5 1.5 0 0 0 0-2.1l-.9-.9a1.5 1.5 0 0 0-2.1 0L5.7 15.3 5 19Z" /></svg>
+                        </span>
+                        <strong class="text-2xl font-black">{{ ratings()[index] }}<small class="text-[10px] opacity-60">/10</small></strong>
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        }
+      </div>
+
+      <footer class="footer">
+        @if (published()) {
+          <button type="button" (click)="close()" class="inline-flex items-center justify-center flex-1 h-14 gap-2 px-6 text-base font-bold text-white md-button bg-[#6750a4] hover:bg-[#5a4494] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6750a4]/40 disabled:opacity-50 disabled:cursor-not-allowed sm:flex-none sm:min-w-52 sm:mx-auto">Chiudi</button>
+        } @else {
+          <button
+            type="button"
+            (click)="back()"
+            [disabled]="submitting()"
+            class="h-14 px-6 text-base font-bold md-button tonal disabled:opacity-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6750a4]/40"
+          >
+            {{ step() === 0 ? 'Annulla' : 'Indietro' }}
+          </button>
+
+          @if (step() < 3) {
+            <button type="button" (click)="next()" class="inline-flex items-center justify-center flex-1 h-14 gap-2 px-6 text-base font-bold text-white md-button bg-[#6750a4] hover:bg-[#5a4494] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6750a4]/40 disabled:opacity-50 disabled:cursor-not-allowed sm:flex-none sm:min-w-52">
+              Continua
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+            </button>
+          } @else {
+            <button type="submit" [disabled]="submitting() || commentLength() < COMMENT_MIN_LENGTH" class="inline-flex items-center justify-center flex-1 h-14 gap-2 px-6 text-base font-bold text-white md-button bg-[#6750a4] hover:bg-[#5a4494] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#6750a4]/40 disabled:opacity-50 disabled:cursor-not-allowed sm:flex-none sm:min-w-52">
+              @if (submitting()) {
+                <svg class="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.4 0 0 5.4 0 12h4z" />
+                </svg>
+                Invio...
+              } @else {
+                {{ review() ? 'Salva modifiche' : 'Pubblica recensione' }}
+              }
+            </button>
+          }
+        }
+      </footer>
+    </form>
+  </section>
+</div>

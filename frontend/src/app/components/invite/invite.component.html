@@ -15,15 +15,15 @@
   }
 } @else {
   <button type="button" class="profile-invite" (click)="open()">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4ZM7 10V7H5v3H2v2h3v3h2v-3h3v-2Zm8 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4Z"/></svg>
-    Invita nuovo utente
+    <span class="lead"><span class="lead-shape shape-cookie"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4ZM7 10V7H5v3H2v2h3v3h2v-3h3v-2Zm8 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4Z"/></svg></span>
+    <span>Invita nuovo utente</span>
+    <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
   </button>
 }
 
 <dialog #dialog aria-labelledby="invite-title" (click)="$event.target === dialog && close()">
   <div class="dialog-content">
     <button type="button" class="close-button" aria-label="Chiudi invito" (click)="close()">×</button>
-    <span class="eyebrow">INSIEME, A TAVOLA</span>
     <h2 id="invite-title">Le cose buone si condividono.</h2>
     <p>Invita un amico su How I Ate. Aprendo il link vedrà il tuo nome e potrà creare il suo account.</p>
     @if (loading()) { <div class="loading-row" role="status"><span class="spinner"></span>Preparazione del link…</div> }

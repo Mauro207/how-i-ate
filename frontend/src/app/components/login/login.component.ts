@@ -1,8 +1,9 @@
-import { Component, signal, OnInit } from '@angular/core';
+import { Component, ElementRef, inject, signal, viewChild, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { PwaInstallService } from '../../services/pwa-install.service';
 import { Title } from '@angular/platform-browser';
 import { filter, take } from 'rxjs/operators';
 
@@ -14,11 +15,15 @@ import { filter, take } from 'rxjs/operators';
   styleUrl: './login.component.css'
 })
 export class LoginComponent implements OnInit {
+  readonly pwaInstall = inject(PwaInstallService);
   email = signal('');
   password = signal('');
   error = signal('');
   loading = signal(false);
   showPassword = signal(false);
+  sheetOpen = signal(false);
+  private readonly sheetTitle = viewChild.required<ElementRef<HTMLElement>>('sheetTitle');
+  private readonly openButton = viewChild.required<ElementRef<HTMLElement>>('openButton');
   private returnUrl = '/restaurants';
 
   constructor(
@@ -73,6 +78,25 @@ export class LoginComponent implements OnInit {
         this.error.set(err.error?.message || 'Accesso fallito. Per favore riprova.');
       }
     });
+  }
+
+  openSheet(): void {
+    this.sheetOpen.set(true);
+    this.focusAfterRender(this.sheetTitle());
+  }
+
+  closeSheet(): void {
+    if (!this.sheetOpen() || this.loading()) {
+      return;
+    }
+
+    this.sheetOpen.set(false);
+    this.focusAfterRender(this.openButton());
+  }
+
+  // Il focus va spostato dopo che l'attributo inert è stato rimosso
+  private focusAfterRender(target: ElementRef<HTMLElement>): void {
+    setTimeout(() => target.nativeElement.focus({ preventScroll: true }), 50);
   }
 
   togglePasswordVisibility(): void {

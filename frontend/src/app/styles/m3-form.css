@@ -1,0 +1,16 @@
+/* Campi e azioni dei flussi a passaggi (aggiungi, modifica, suggerisci) */
+:host { display: block; }
+
+.card { padding: 1.25rem 1rem; color: var(--md-on-surface); background: #fff; border-radius: 2rem; }
+.stack { display: flex; flex-direction: column; gap: 1.25rem; }
+.label { display: block; margin: 0 0 0.375rem 0.25rem; font-size: 0.875rem; font-weight: 700; }
+.hint { margin: 0.375rem 0.25rem 0; font-size: 0.75rem; line-height: 1.35; color: var(--md-on-surface-variant); }
+.field { width: 100%; min-height: 3.5rem; padding: 0 1.125rem; font-size: 1rem; color: inherit; background: #f3eeff; border: 2px solid transparent; border-radius: 1.25rem; }
+textarea.field { padding-top: 0.875rem; padding-bottom: 0.875rem; resize: vertical; }
+.field:focus { outline: none; border-color: var(--md-primary); }
+.field:disabled { opacity: 0.5; }
+
+@media (prefers-color-scheme: dark) {
+  .card { background: #2b2930; }
+  .field { background: #383342; }
+}

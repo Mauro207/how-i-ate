@@ -1,90 +1,71 @@
 <div class="min-h-screen bg-gradient-to-b from-[#f3eeff] to-[#faf5ff] dark:from-[#1e1a2b] dark:to-[#1C1B1F]">
   <app-navigation></app-navigation>
 
-  <div class="px-4 pt-6 mx-auto pb-28 max-w-5xl sm:px-6 lg:px-8">
-    @if (loading()) {
-      <app-loading-indicator variant="page" label="Caricamento del profilo" />
-    } @else if (error()) {
-      <div class="px-4 py-3 text-red-700 border border-red-200 rounded-xl bg-red-50 dark:bg-red-500/20 dark:text-red-300 dark:border-red-500/40">
+  <main class="max-w-2xl px-3 pt-4 mx-auto pb-28 sm:px-6">
+    @if (error()) {
+      <div class="px-5 py-4 text-red-700 rounded-[1.75rem] bg-red-50 dark:bg-red-500/20 dark:text-red-200" role="alert">
         <p>{{ error() }}</p>
       </div>
-    } @else if (profile()) {
-      <section class="mb-6">
-        <p class="mb-1 text-xs font-semibold tracking-widest uppercase text-[#6750a4] dark:text-[#d0bcff]">Profilo</p>
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div class="min-w-0">
-            <div class="flex items-center gap-4">
-              <div class="flex items-center justify-center w-16 h-16 text-2xl font-bold text-white bg-[#6750a4] rounded-2xl shadow-sm dark:bg-[#d0bcff] dark:text-[#1C1B1F]">
-                {{ displayName().charAt(0).toUpperCase() }}
-              </div>
-              <div class="min-w-0">
-                <h1 class="text-3xl font-bold text-gray-900 truncate dark:text-white">{{ displayName() }}</h1>
-                <p class="mt-1 text-gray-600 truncate dark:text-gray-300">@{{ username() }}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+    } @else {
+      <!-- Nome e avatar compaiono subito, le statistiche quando arrivano -->
+      <header class="hero enter">
+        <img class="float coin" src="/assets/review/value-3d.webp" alt="" width="320" height="320" />
+        <img class="float waiter" src="/assets/review/service-3d.webp" alt="" width="320" height="320" />
 
-      <div class="flex flex-col gap-3 mb-5 sm:flex-row sm:items-center">
-        <button
-          type="button"
-          (click)="openRankings()"
-          class="inline-flex items-center justify-center w-full gap-2 px-4 py-3 text-sm font-semibold text-white transition bg-[#6750a4] rounded-xl shadow-sm sm:w-auto hover:bg-[#5b4594] focus:outline-none focus:ring-2 focus:ring-[#6750a4]/40 dark:bg-[#d0bcff] dark:text-[#1C1B1F] dark:hover:bg-[#c3adff]"
-        >
-          <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current" aria-hidden="true">
-            <path d="M3 21V9h5v12H3Zm6.5 0V3h5v18h-5ZM16 21v-8h5v8h-5Z"></path>
-          </svg>
-          Vai alla classifica
+        <span class="avatar" aria-hidden="true">
+          <span class="absolute inset-0 bg-white shape-cookie"></span>
+          <span class="relative">{{ displayName().charAt(0).toUpperCase() }}</span>
+        </span>
+        <app-scrolling-title class="max-w-full text-3xl font-black tracking-tight text-white" [text]="displayName()" />
+        <p class="max-w-full text-sm font-medium truncate text-white/80">&#64;{{ username() }}</p>
+      </header>
+
+      <div class="grid grid-cols-2 gap-2 mt-2">
+        <article class="stat gold enter" style="--i: 1">
+          <img src="/assets/review/comment-3d.webp" alt="" width="320" height="320" />
+          @if (profile(); as data) {
+            <p class="text-5xl font-black leading-none">{{ data.stats.reviewCount }}</p>
+          } @else {
+            <span class="block w-12 h-12 rounded-2xl animate-pulse bg-black/10 dark:bg-white/10"></span>
+          }
+          <p class="mt-1 text-sm font-semibold">Recensioni lasciate</p>
+        </article>
+        <article class="stat violet enter" style="--i: 2">
+          <img src="/assets/review/menu-3d.webp" alt="" width="320" height="320" />
+          @if (profile(); as data) {
+            <p class="text-5xl font-black leading-none">{{ data.stats.suggestedPlaceCount ?? 'n/d' }}</p>
+          } @else {
+            <span class="block w-12 h-12 rounded-2xl animate-pulse bg-black/10 dark:bg-white/10"></span>
+          }
+          <p class="mt-1 text-sm font-semibold">Luoghi suggeriti</p>
+        </article>
+      </div>
+
+      <nav class="actions enter" style="--i: 3" aria-label="Azioni profilo">
+        <button type="button" class="action primary" (click)="openRankings()">
+          <span class="lead">
+            <span class="absolute inset-0 bg-white shape-flower"></span>
+            <svg viewBox="0 0 24 24" class="relative w-6 h-6 fill-current text-[#4527a0]" aria-hidden="true"><path d="M3 21V9h5v12H3Zm6.5 0V3h5v18h-5ZM16 21v-8h5v8h-5Z" /></svg>
+          </span>
+          <span class="flex-1">Vai alla classifica</span>
+          <svg class="w-5 h-5 shrink-0 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
         </button>
 
         @if (isOwnProfile()) {
-          <div class="flex flex-col w-full gap-3 sm:w-auto lg:flex-row">
-            <button
-              type="button"
-              (click)="openSettings()"
-              class="inline-flex items-center justify-center w-full gap-2 px-4 py-3 text-sm font-semibold text-[#4a3880] transition border border-[#6750a4]/25 bg-white rounded-xl shadow-sm hover:bg-[#f3eeff] focus:outline-none focus:ring-2 focus:ring-[#6750a4]/40 dark:bg-[#2b2930] dark:border-[#d0bcff]/25 dark:text-[#d0bcff] dark:hover:bg-[#6750a4]/20"
-            >
-              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <button type="button" class="action" (click)="openSettings()">
+            <span class="lead">
+              <span class="absolute inset-0 shape-clover bg-[#eaddff]"></span>
+              <span class="relative text-[#21005d]"><svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                 <circle cx="12" cy="12" r="3" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.08A1.7 1.7 0 0 0 8.94 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.57 15 1.7 1.7 0 0 0 3 14H3v-4h.08A1.7 1.7 0 0 0 4.6 8.94a1.7 1.7 0 0 0-.34-1.88L4.2 7l2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.57 1.7 1.7 0 0 0 10 3h4v.08A1.7 1.7 0 0 0 15.06 4.6a1.7 1.7 0 0 0 1.88-.34L17 4.2 19.83 7l-.06.06A1.7 1.7 0 0 0 19.43 9 1.7 1.7 0 0 0 21 10v4h-.08A1.7 1.7 0 0 0 19.4 15Z" />
-              </svg>
-              Impostazioni personali
-            </button>
-            <app-invite></app-invite>
-          </div>
+              </svg></span>
+            </span>
+            <span class="flex-1">Impostazioni personali</span>
+            <svg class="w-5 h-5 shrink-0 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+          </button>
+          <app-invite></app-invite>
         }
-      </div>
-
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <article class="p-5 bg-white border border-gray-100 shadow-sm rounded-2xl dark:bg-[#2b2930] dark:border-white/5">
-          <div class="flex items-start justify-between gap-4">
-            <div>
-              <p class="text-sm font-medium text-gray-500 dark:text-gray-300">Recensioni lasciate</p>
-              <p class="mt-3 text-4xl font-extrabold text-gray-900 dark:text-white">{{ profile()!.stats.reviewCount }}</p>
-            </div>
-            <span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#f3eeff] text-[#6750a4] dark:bg-[#6750a4]/20 dark:text-[#d0bcff]">
-              <svg viewBox="0 0 24 24" class="w-6 h-6 fill-current" aria-hidden="true">
-                <path d="M21 2H3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4.6l3.7 3.1a1 1 0 0 0 1.4 0L16.4 20H21a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Zm-3 12H6a1 1 0 1 1 0-2h12a1 1 0 1 1 0 2Zm0-4H6a1 1 0 1 1 0-2h12a1 1 0 1 1 0 2Z"></path>
-              </svg>
-            </span>
-          </div>
-        </article>
-
-        <article class="p-5 bg-white border border-gray-100 shadow-sm rounded-2xl dark:bg-[#2b2930] dark:border-white/5">
-          <div class="flex items-start justify-between gap-4">
-            <div>
-              <p class="text-sm font-medium text-gray-500 dark:text-gray-300">Luoghi suggeriti</p>
-              <p class="mt-3 text-4xl font-extrabold text-gray-900 dark:text-white">{{ profile()!.stats.suggestedPlaceCount ?? 'n/d' }}</p>
-            </div>
-            <span class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#f3eeff] text-[#6750a4] dark:bg-[#6750a4]/20 dark:text-[#d0bcff]">
-              <svg viewBox="0 0 24 24" class="w-6 h-6 fill-current" aria-hidden="true">
-                <path d="M12 2a8 8 0 0 0-8 8c0 5.4 7.1 11.5 7.4 11.8a1 1 0 0 0 1.2 0C12.9 21.5 20 15.4 20 10a8 8 0 0 0-8-8Zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"></path>
-              </svg>
-            </span>
-          </div>
-        </article>
-      </div>
+      </nav>
     }
-  </div>
+  </main>
 </div>

@@ -1,18 +1,19 @@
-import { Component, HostListener, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, OnInit, computed, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RestaurantService, Restaurant, Review } from '../../services/restaurant.service';
 import { AuthService } from '../../services/auth.service';
 import { NavigationComponent } from '../navigation/navigation.component';
-import { LoadingIndicatorComponent } from '../loading-indicator/loading-indicator.component';
+import { CuisineIconComponent } from '../cuisine-icon/cuisine-icon.component';
+import { ReviewFlowComponent } from '../review-flow/review-flow.component';
+import { formatRating } from '../../utils/rating.utils';
 
 @Component({
   selector: 'app-restaurant-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, NavigationComponent, LoadingIndicatorComponent],
+  imports: [RouterLink, NavigationComponent, CuisineIconComponent, ReviewFlowComponent],
   templateUrl: './restaurant-detail.component.html',
-  styleUrl: './restaurant-detail.component.css'
+  styleUrl: './restaurant-detail.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RestaurantDetailComponent implements OnInit {
   restaurant = signal<Restaurant | null>(null);
@@ -30,52 +31,16 @@ export class RestaurantDetailComponent implements OnInit {
   feedbackSummaryError = signal('');
   feedbackSummaryLoading = signal(false);
   
-  // Review form constants
-  private readonly DEFAULT_RATING = 5;
-  readonly MAX_RATING = 10;
-  readonly RATING_VALUES = Array.from({ length: 10 }, (_, index) => index + 1);
-  readonly REVIEW_STEPS = [
-    {
-      label: 'Servizio',
-      hint: 'Come ti sei sentito accolto e seguito?',
-      image: '/assets/review/service-3d.png',
-      imageAlt: 'Emoji 3D di un cameriere sorridente'
-    },
-    {
-      label: 'Prezzo',
-      hint: 'Quanto è giusto il rapporto qualità-prezzo?',
-      image: '/assets/review/value-3d.png',
-      imageAlt: 'Emoji 3D di una moneta sorridente'
-    },
-    {
-      label: 'Menu',
-      hint: 'Quanto ti hanno convinto proposta e qualità?',
-      image: '/assets/review/menu-3d.png',
-      imageAlt: 'Emoji 3D di una ciotola colorata'
-    },
-    {
-      label: 'Commento',
-      hint: 'Racconta cosa ha reso speciale la tua esperienza.',
-      image: '/assets/review/comment-3d.png',
-      imageAlt: 'Emoji 3D di un commento con matita e cuore'
-    }
-  ];
-  readonly COMMENT_MIN_LENGTH = 5;
-  readonly COMMENT_MAX_LENGTH = 600;
-  
-  // Review form
-  showReviewForm = signal(false);
-  reviewStep = signal(0);
-  serviceRating = signal(this.DEFAULT_RATING);
-  priceRating = signal(this.DEFAULT_RATING);
-  menuRating = signal(this.DEFAULT_RATING);
-  comment = signal('');
-  submittingReview = signal(false);
-  reviewError = signal('');
-  reviewPublished = signal(false);
+  /** Flow di recensione aperto (review null = nuova) */
+  flow = signal<{ review: Review | null } | null>(null);
+  hasCover = computed(() => !!this.restaurant()?.coverImageUrl && !this.coverImageLoadFailed());
+  averageRating = computed(() => {
+    const all = this.reviews();
+    if (!all.length) return null;
+    return all.reduce((sum, review) => sum + this.calculateAverageRating(review), 0) / all.length;
+  });
+  readonly formatRating = formatRating;
 
-  // Edit review
-  editingReviewId = signal<string | null>(null);
   deletingReviewId = signal<string | null>(null);
   deletingRestaurant = signal(false);
 
@@ -89,6 +54,12 @@ export class RestaurantDetailComponent implements OnInit {
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
+      // Intestazione e recensioni già note compaiono subito, senza attesa
+      this.restaurant.set(this.restaurantService.peekRestaurant(id));
+      const reviews = this.restaurantService.peekReviews(id);
+      if (reviews) {
+        this.reviews.set(reviews);
+      }
       this.loadRestaurant(id);
       this.loadReviews(id);
     }
@@ -105,7 +76,7 @@ export class RestaurantDetailComponent implements OnInit {
   }
 
   loadRestaurant(id: string): void {
-    this.loading.set(true);
+    this.loading.set(!this.restaurant());
     this.error.set('');
     this.restaurantService.getRestaurant(id).subscribe({
       next: (response) => {
@@ -132,7 +103,7 @@ export class RestaurantDetailComponent implements OnInit {
   }
 
   loadReviews(id: string): void {
-    this.reviewsLoading.set(true);
+    this.reviewsLoading.set(!this.restaurantService.peekReviews(id));
     this.reviewsError.set('');
     this.restaurantService.getRestaurantReviews(id).subscribe({
       next: (response) => {
@@ -178,85 +149,15 @@ export class RestaurantDetailComponent implements OnInit {
     });
   }
 
-  toggleReviewForm(): void {
-    if (this.showReviewForm()) {
-      this.closeReviewForm();
-      return;
+  openReviewFlow(review: Review | null = null): void {
+    if (review) {
+      this.reviewActionsMenuOpen.update((open) => ({ ...open, [review._id]: false }));
     }
-
-    this.reviewStep.set(0);
-    this.reviewError.set('');
-    this.reviewPublished.set(false);
-    this.showReviewForm.set(true);
+    this.flow.set({ review });
   }
 
-  closeReviewForm(): void {
-    if (this.submittingReview()) return;
-
-    this.showReviewForm.set(false);
-    this.reviewStep.set(0);
-    this.editingReviewId.set(null);
-    this.resetReviewForm();
-  }
-
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
-    if (this.showReviewForm()) {
-      this.closeReviewForm();
-    }
-  }
-
-  nextReviewStep(): void {
-    if (this.reviewStep() < this.REVIEW_STEPS.length - 1) {
-      this.reviewStep.update(step => step + 1);
-      this.reviewError.set('');
-    }
-  }
-
-  previousReviewStep(): void {
-    if (this.reviewStep() > 0) {
-      this.reviewStep.update(step => step - 1);
-      this.reviewError.set('');
-    }
-  }
-
-  goToReviewStep(step: number): void {
-    if (step >= 0 && step < this.REVIEW_STEPS.length && step < this.reviewStep()) {
-      this.reviewStep.set(step);
-      this.reviewError.set('');
-    }
-  }
-
-  selectCurrentRating(value: number): void {
-    switch (this.reviewStep()) {
-      case 0:
-        this.serviceRating.set(value);
-        break;
-      case 1:
-        this.priceRating.set(value);
-        break;
-      case 2:
-        this.menuRating.set(value);
-        break;
-    }
-  }
-
-  currentRating(): number {
-    if (this.reviewStep() === 0) return this.serviceRating();
-    if (this.reviewStep() === 1) return this.priceRating();
-    return this.menuRating();
-  }
-
-  reviewAverage(): number {
-    return (this.serviceRating() + this.priceRating() + this.menuRating()) / 3;
-  }
-
-  ratingDescription(value: number): string {
-    if (value <= 2) return 'Da dimenticare';
-    if (value <= 4) return 'Sotto le aspettative';
-    if (value <= 6) return 'Nella media';
-    if (value <= 8) return 'Molto buono';
-    return 'Eccezionale';
+  closeReviewFlow(): void {
+    this.flow.set(null);
   }
 
   toggleReviewAccordion(reviewId: string): void {
@@ -293,83 +194,8 @@ export class RestaurantDetailComponent implements OnInit {
     return !!user && review.user._id === user.id;
   }
 
-  submitReview(): void {
-    if (this.editingReviewId()) {
-      this.updateReview();
-    } else {
-      this.createReview();
-    }
-  }
-
-  createReview(): void {
-    const trimmed = this.comment().trim();
-    if (!trimmed) {
-      this.reviewError.set('Per favore aggiungi un commento.');
-      this.reviewStep.set(3);
-      return;
-    }
-    if (trimmed.length < this.COMMENT_MIN_LENGTH) {
-      this.reviewError.set(`Il commento deve essere di almeno ${this.COMMENT_MIN_LENGTH} caratteri.`);
-      this.reviewStep.set(3);
-      return;
-    }
-    if (trimmed.length > this.COMMENT_MAX_LENGTH) {
-      this.reviewError.set(`Il commento supera il limite di ${this.COMMENT_MAX_LENGTH} caratteri (${trimmed.length}/${this.COMMENT_MAX_LENGTH}).`);
-      this.reviewStep.set(3);
-      return;
-    }
-
-    const restaurantId = this.restaurant()?._id;
-    if (!restaurantId) return;
-
-    this.submittingReview.set(true);
-    this.reviewError.set('');
-
-    const reviewData = {
-      serviceRating: this.serviceRating(),
-      priceRating: this.priceRating(),
-      menuRating: this.menuRating(),
-      comment: this.comment()
-    };
-
-    this.restaurantService.createReview(restaurantId, reviewData).subscribe({
-      next: () => {
-        this.submittingReview.set(false);
-        this.reviewPublished.set(true);
-        this.loadReviews(restaurantId);
-      },
-      error: (err) => {
-        this.submittingReview.set(false);
-        this.reviewError.set(err.error?.message || 'Creazione della recensione fallita');
-      }
-    });
-  }
-
-  resetReviewForm(): void {
-    this.serviceRating.set(this.DEFAULT_RATING);
-    this.priceRating.set(this.DEFAULT_RATING);
-    this.menuRating.set(this.DEFAULT_RATING);
-    this.comment.set('');
-    this.reviewStep.set(0);
-    this.reviewError.set('');
-    this.reviewPublished.set(false);
-  }
-
   calculateAverageRating(review: Review): number {
     return (review.serviceRating + review.priceRating + review.menuRating) / 3;
-  }
-
-  formatRating(rating: number): string {
-    // Round to nearest 0.25 to align with slider steps and consistent display
-    const rounded = Math.round(rating * 4) / 4;
-    const whole = Math.floor(rounded);
-    const remainder = +(rounded - whole).toFixed(2);
-
-    if (remainder === 0.25) return `${whole}+`;
-    if (remainder === 0.75) return `${whole + 1}-`;
-
-    // Keep .0 and .5 as standard decimals
-    return rounded.toFixed(1);
   }
 
   formatReviewDate(value: string | Date): string {
@@ -440,85 +266,6 @@ export class RestaurantDetailComponent implements OnInit {
     return this.canEditReview(review);
   }
 
-  editReview(review: Review): void {
-    this.reviewActionsMenuOpen.set({
-      ...this.reviewActionsMenuOpen(),
-      [review._id]: false
-    });
-    this.editingReviewId.set(review._id);
-    this.serviceRating.set(Math.min(this.MAX_RATING, Math.max(1, Math.round(review.serviceRating))));
-    this.priceRating.set(Math.min(this.MAX_RATING, Math.max(1, Math.round(review.priceRating))));
-    this.menuRating.set(Math.min(this.MAX_RATING, Math.max(1, Math.round(review.menuRating))));
-    this.comment.set(review.comment);
-    this.reviewStep.set(0);
-    this.reviewPublished.set(false);
-    this.showReviewForm.set(true);
-    this.reviewError.set('');
-  }
-
-  cancelEdit(): void {
-    this.editingReviewId.set(null);
-    this.resetReviewForm();
-    this.showReviewForm.set(false);
-    this.reviewStep.set(0);
-  }
-
-  getRestaurantAverageRating(): number | null {
-    const all = this.reviews();
-    if (!all.length) return null;
-    const total = all.reduce((sum, review) => sum + this.calculateAverageRating(review), 0);
-    return total / all.length;
-  }
-
-  updateReview(): void {
-    const trimmed = this.comment().trim();
-    if (!trimmed) {
-      this.reviewError.set('Aggiornamento della recensione fallita: aggiungi un commento');
-      this.reviewStep.set(3);
-      return;
-    }
-    if (trimmed.length < this.COMMENT_MIN_LENGTH) {
-      this.reviewError.set(`Il commento deve essere di almeno ${this.COMMENT_MIN_LENGTH} caratteri.`);
-      this.reviewStep.set(3);
-      return;
-    }
-    if (trimmed.length > this.COMMENT_MAX_LENGTH) {
-      this.reviewError.set(`Il commento supera il limite di ${this.COMMENT_MAX_LENGTH} caratteri (${trimmed.length}/${this.COMMENT_MAX_LENGTH}).`);
-      this.reviewStep.set(3);
-      return;
-    }
-
-    const reviewId = this.editingReviewId();
-    if (!reviewId) return;
-
-    this.submittingReview.set(true);
-    this.reviewError.set('');
-
-    const reviewData = {
-      serviceRating: this.serviceRating(),
-      priceRating: this.priceRating(),
-      menuRating: this.menuRating(),
-      comment: this.comment()
-    };
-
-    this.restaurantService.updateReview(reviewId, reviewData).subscribe({
-      next: () => {
-        this.submittingReview.set(false);
-        this.editingReviewId.set(null);
-        this.showReviewForm.set(false);
-        this.resetReviewForm();
-        const restaurantId = this.restaurant()?._id;
-        if (restaurantId) {
-          this.loadReviews(restaurantId);
-        }
-      },
-      error: (err) => {
-        this.submittingReview.set(false);
-        this.reviewError.set(err.error?.message || 'Aggiornamento della recensione fallita');
-      }
-    });
-  }
-
   deleteReview(reviewId: string): void {
     this.reviewActionsMenuOpen.set({
       ...this.reviewActionsMenuOpen(),
@@ -546,8 +293,12 @@ export class RestaurantDetailComponent implements OnInit {
     });
   }
 
-  getUserDisplayName(review: Review): string {
-    return review.user.displayName || review.user.username;
+  breakdown(review: Review): { label: string; value: number }[] {
+    return [
+      { label: 'Servizio', value: review.serviceRating },
+      { label: 'Prezzo', value: review.priceRating },
+      { label: 'Menu', value: review.menuRating }
+    ];
   }
 
   hasUserReviewed(): boolean {

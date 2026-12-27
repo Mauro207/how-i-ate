@@ -1,65 +1,72 @@
-import { Component, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { RestaurantService, RankingItem } from '../../services/restaurant.service';
-import { getStarArray } from '../../utils/rating.utils';
+import { readHomeCache, writeHomeCache } from '../../services/home-cache';
+import { ScrollingTitleComponent } from '../scrolling-title/scrolling-title.component';
 
 @Component({
   selector: 'app-ranking-widget',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [RouterLink, ScrollingTitleComponent],
   templateUrl: './ranking-widget.component.html',
-  styleUrl: './ranking-widget.component.css'
+  styleUrl: './ranking-widget.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RankingWidgetComponent implements OnInit {
-  topRankings = signal<RankingItem[]>([]);
-  allRankings = signal<RankingItem[]>([]);
-  totalCount = signal(0);
-  loading = signal(true);
+  private readonly restaurantService = inject(RestaurantService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly TOP_RANKINGS_COUNT = 5;
+  private readonly cached = readHomeCache<RankingItem[]>('rankings');
+
+  allRankings = signal<RankingItem[]>(this.cached ?? []);
+  loading = signal(!this.cached);
   error = signal('');
   showFilters = signal(false);
-  availableCuisines = signal<string[]>([]);
-  includedCuisines = signal<Set<string>>(new Set());
-  private readonly TOP_RANKINGS_COUNT = 5;
+  includedCuisines = signal<ReadonlySet<string>>(new Set());
 
-  constructor(
-    private restaurantService: RestaurantService,
-    private router: Router
-  ) {}
+  availableCuisines = computed(() =>
+    [...new Set(this.allRankings().flatMap((r) => (r.cuisine ? [r.cuisine] : [])))].sort()
+  );
+
+  topRankings = computed(() => {
+    const included = this.includedCuisines();
+    const rankings = included.size
+      ? this.allRankings().filter((r) => !!r.cuisine && included.has(r.cuisine))
+      : this.allRankings();
+    return rankings.slice(0, this.TOP_RANKINGS_COUNT);
+  });
+
+  leader = computed(() => this.topRankings().at(0));
+  runnersUp = computed(() => this.topRankings().slice(1, 3));
+  others = computed(() => this.topRankings().slice(3));
 
   ngOnInit(): void {
     this.loadRankings();
   }
 
   loadRankings(): void {
-    this.loading.set(true);
-    this.restaurantService.getGlobalRankings().subscribe({
-      next: (response) => {
-        this.allRankings.set(response.rankings);
-        const cuisines = new Set<string>();
-        response.rankings.forEach(r => {
-          if (r.cuisine) cuisines.add(r.cuisine);
-        });
-        this.availableCuisines.set(Array.from(cuisines).sort());
-        this.applyFilters();
-        this.loading.set(false);
-      },
-      error: (err) => {
-        const errorMsg = err.status === 404 
-          ? 'Nessuna classifica disponibile' 
-          : 'Errore nel caricamento della classifica';
-        this.error.set(errorMsg);
-        this.loading.set(false);
-      }
-    });
-  }
-
-  viewRestaurant(restaurantId: string): void {
-    this.router.navigate(['/restaurants', restaurantId]);
-  }
-
-  getStarArray(rating: number): number[] {
-    return getStarArray(rating);
+    this.restaurantService
+      .getGlobalRankings()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ rankings }) => {
+          this.allRankings.set(rankings);
+          this.loading.set(false);
+          writeHomeCache('rankings', rankings);
+        },
+        error: (err) => {
+          // Con dati in cache si continua a mostrare quelli
+          if (!this.cached) {
+            this.error.set(
+              err.status === 404
+                ? 'Nessuna classifica disponibile'
+                : 'Errore nel caricamento della classifica'
+            );
+          }
+          this.loading.set(false);
+        }
+      });
   }
 
   formatRating(rating: number): string {
@@ -74,38 +81,16 @@ export class RankingWidgetComponent implements OnInit {
   }
 
   toggleFilters(): void {
-    this.showFilters.set(!this.showFilters());
+    this.showFilters.update((open) => !open);
   }
 
   toggleCuisine(cuisine: string): void {
-    const included = new Set(this.includedCuisines());
-    if (included.has(cuisine)) {
-      included.delete(cuisine);
-    } else {
-      included.add(cuisine);
-    }
-    this.includedCuisines.set(included);
-    this.applyFilters();
-  }
-
-  isCuisineIncluded(cuisine: string): boolean {
-    return this.includedCuisines().has(cuisine);
-  }
-
-  applyFilters(): void {
-    const included = this.includedCuisines();
-    // If no cuisines are selected, show all
-    if (included.size === 0) {
-      this.totalCount.set(this.allRankings().length);
-      this.topRankings.set(this.allRankings().slice(0, this.TOP_RANKINGS_COUNT));
-      return;
-    }
-    // Otherwise, show only selected cuisines
-    const filtered = this.allRankings().filter(r => {
-      if (!r.cuisine) return false;
-      return included.has(r.cuisine);
+    this.includedCuisines.update((current) => {
+      const next = new Set(current);
+      if (!next.delete(cuisine)) {
+        next.add(cuisine);
+      }
+      return next;
     });
-    this.totalCount.set(filtered.length);
-    this.topRankings.set(filtered.slice(0, this.TOP_RANKINGS_COUNT));
   }
 }

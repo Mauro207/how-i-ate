@@ -1,7 +1,25 @@
-:host {
-  display: block;
-}
+.search-bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 0.5rem); z-index: 10; display: flex; align-items: center; gap: 0.75rem; height: 4rem; margin-bottom: 1rem; padding: 0 0.75rem 0 1.25rem; color: var(--md-on-surface-variant); background: #fff; border: 2px solid transparent; border-radius: 2rem; box-shadow: 0 4px 18px rgba(69, 39, 160, 0.12); }
+.search-bar:focus-within { border-color: var(--md-primary); }
+.search-bar input { flex: 1; min-width: 0; height: 100%; font-size: 1.0625rem; color: var(--md-on-surface); background: transparent; border: 0; outline: none; }
+.search-bar input::-webkit-search-cancel-button { display: none; }
+.clear { width: 2.75rem; height: 2.75rem; flex-shrink: 0; font-size: 1.5rem; background: rgba(103, 80, 164, 0.12); }
 
-.search-sticky-bar {
-  top: calc(env(safe-area-inset-top, 0px) + 0.25rem);
+.section-title { margin: 0 0 0.5rem 0.5rem; font-size: 1.125rem; font-weight: 800; color: var(--md-on-surface); }
+.total { display: flex; align-items: center; gap: 0.75rem; align-self: start; padding: 1.25rem; color: #fff; border-radius: 2rem; background: linear-gradient(150deg, #7c5fc4, #4527a0); }
+.total img { width: 5.5rem; height: auto; }
+
+.row { display: flex; align-items: center; gap: 1rem; min-height: 4.75rem; padding: 0.75rem 1rem; }
+.row:active { background: rgba(103, 80, 164, 0.12); }
+.row:focus-visible { outline: 3px solid var(--md-primary); outline-offset: -3px; border-radius: inherit; }
+.sub { color: var(--md-on-surface-variant); }
+.chevron { width: 1.25rem; height: 1.25rem; flex-shrink: 0; opacity: 0.6; }
+
+.lead { position: relative; display: grid; place-items: center; width: 3rem; height: 3rem; flex-shrink: 0; }
+.lead-shape { position: absolute; inset: 0; }
+.violet { color: #21005d; } .violet .lead-shape { background: #eaddff; }
+.warm { color: #4a2f00; } .warm .lead-shape { background: #ffdf9e; }
+.rose { color: #5e1133; } .rose .lead-shape { background: #ffd9e3; }
+
+@media (prefers-color-scheme: dark) {
+  .search-bar { background: #2b2930; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35); }
 }

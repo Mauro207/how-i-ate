@@ -1,1 +1,90 @@
-/* Ranking widget specific styles */
+/* Tinta calda appena accennata: distingue la classifica dal blocco degli ultimi luoghi */
+:host { display: block; padding: 1rem 0.75rem 0.75rem; border-radius: 2rem; background: #fdf7ea; }
+
+.title-badge { position: relative; display: grid; place-items: center; width: 3rem; height: 3rem; flex-shrink: 0; }
+.title-shape { position: absolute; inset: 0; background: #ffe7ad; }
+
+.card {
+  border-radius: 1.25rem;
+  transition: border-radius 0.35s var(--md-spring), transform 0.35s var(--md-spring);
+}
+
+.card:active { border-radius: 2rem; transform: scale(0.97); }
+
+/* Quarto e quinto posto: lista a segmenti, come gli ultimi luoghi */
+.segment { border-radius: 0.5rem; }
+.row:nth-child(4) .segment { border-radius: 1.25rem 1.25rem 0.5rem 0.5rem; }
+.row:last-child .segment { border-radius: 0.5rem 0.5rem 1.25rem 1.25rem; }
+.row:nth-child(4):last-child .segment { border-radius: 1.25rem; }
+.row + .row { margin-top: calc(3px - 0.75rem); }
+.row .segment:active { border-radius: 1.25rem; }
+.card:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
+
+.leader {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem 1rem;
+}
+
+.runner {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0.75rem;
+}
+
+/* Podio: superfici a tinta piena, senza bordi. L'accento colora medaglia e stella */
+.gold { --accent: #7c5800; background: #ffdf9e; }
+.silver { --accent: #575e71; background: #e1e2ec; }
+.bronze { --accent: #8f4c24; background: #ffdbc8; }
+.medal { background: var(--accent); color: #fff; }
+.star { color: var(--accent); }
+
+.chip {
+  display: inline-block;
+  margin-top: 0.25rem;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--md-on-primary-container);
+  background: var(--md-primary-container);
+}
+
+.leader .chip, .runner .chip {
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--accent);
+}
+
+.entry { animation: enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(0.75rem); }
+}
+
+@media (min-width: 1024px) and (max-width: 1535px) {
+  .leader { gap: 0.5rem; padding: 1rem 0.625rem; }
+  .runner { padding: 0.5rem; }
+  .medal { width: 1.5rem; height: 1.5rem; }
+}
+
+@media (prefers-color-scheme: dark) {
+  :host { background: #24211c; }
+  .title-shape { background: #463a14; }
+  .gold { --accent: #f6be48; background: #4a3800; }
+  .silver { --accent: #c0c6dc; background: #3f4759; }
+  .bronze { --accent: #ffb68c; background: #5c2e10; }
+  .medal { color: #1c1b1f; }
+  .leader .chip, .runner .chip { background: rgba(0, 0, 0, 0.28); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry { animation: none; }
+  .card { transition: none; }
+}

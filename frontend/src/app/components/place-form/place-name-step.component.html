@@ -1,0 +1,70 @@
+<div class="card">
+  <label for="name" class="label">Nome luogo <span class="text-red-500">*</span></label>
+  <input
+    id="name"
+    type="text"
+    class="field name"
+    autocomplete="off"
+    placeholder="Inserisci nome luogo"
+    [value]="name()"
+    [disabled]="disabled()"
+    (input)="name.set($any($event.target).value)"
+    (blur)="check()"
+  />
+
+  @if (checking() || loadingPlaces()) {
+    <p class="searching" role="status">
+      <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" /><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.4 0 0 5.4 0 12h4z" /></svg>
+      {{ checking() ? 'Verifico se il luogo esiste già...' : 'Cerco suggerimenti su Google Maps...' }}
+    </p>
+  }
+
+  @if (placesError()) {
+    <p class="hint text-red-600 dark:text-red-300" role="alert">{{ placesError() }}</p>
+  }
+
+  @if (similar().length > 0) {
+    <section class="results warning" aria-live="polite">
+      <header>
+        <p><strong>Forse è già presente</strong> ({{ similar().length }})</p>
+        <button type="button" class="dismiss md-button" (click)="dismissSimilar()" aria-label="Chiudi l'avviso">×</button>
+      </header>
+      <ul>
+        @for (place of similar(); track place._id) {
+          <li>
+            <a class="result" [routerLink]="['/restaurants', place._id]">
+              <span class="flex-1 min-w-0">
+                <strong>{{ place.name }}</strong>
+                <small>{{ place.cuisine }}{{ place.cuisine && place.address ? ' · ' : '' }}{{ place.address }}</small>
+              </span>
+              <span aria-hidden="true">›</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (places().length > 0) {
+    <section class="results" aria-live="polite">
+      <header><p><strong>Suggerimenti Google Maps</strong></p></header>
+      <ul>
+        @for (suggestion of places(); track suggestion.placeId) {
+          <li>
+            <button type="button" class="result" (click)="select(suggestion)">
+              <span class="flex-1 min-w-0">
+                <strong>{{ suggestion.mainText }}</strong>
+                <small>{{ suggestion.secondaryText || suggestion.description }}</small>
+              </span>
+              <span aria-hidden="true">›</span>
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (lookup() && googleMapsUrl()) {
+    <p class="linked">✓ Link Google Maps collegato</p>
+  }
+</div>

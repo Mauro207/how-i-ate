@@ -1,18 +1,20 @@
-import { Component, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { GooglePlaceSuggestion, RestaurantService, RestaurantSearchResult } from '../../services/restaurant.service';
+import { RestaurantService } from '../../services/restaurant.service';
 import { AuthService } from '../../services/auth.service';
 import { SuggestionsBadgeService } from '../../services/suggestions-badge.service';
 import { NavigationComponent } from '../navigation/navigation.component';
+import { PlaceDetailsComponent } from '../place-form/place-details.component';
+import { PlaceNameStepComponent } from '../place-form/place-name-step.component';
+import { StepProgressComponent } from '../place-form/step-progress.component';
 
 @Component({
   selector: 'app-restaurant-create',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, NavigationComponent],
+  imports: [RouterLink, NavigationComponent, PlaceDetailsComponent, PlaceNameStepComponent, StepProgressComponent],
   templateUrl: './restaurant-create.component.html',
-  styleUrl: './restaurant-create.component.css'
+  styleUrls: ['../../styles/m3-form.css', '../../styles/m3-flow.css', './restaurant-create.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RestaurantCreateComponent implements OnInit {
   name = signal('');
@@ -26,16 +28,12 @@ export class RestaurantCreateComponent implements OnInit {
   editingRestaurantId = signal<string | null>(null);
   error = signal('');
   loading = signal(false);
+  step = signal(0);
+  /** Vero dal primo passaggio superato, anche se poi si torna indietro */
+  started = signal(false);
+  coverFailed = signal(false);
+  readonly steps = ['Nome', 'Dettagli', 'Link'];
 
-  // Duplicate check (creation mode only)
-  similarRestaurants = signal<RestaurantSearchResult[]>([]);
-  showDuplicateWarning = signal(false);
-  checkingDuplicate = signal(false);
-  googlePlaceSuggestions = signal<GooglePlaceSuggestion[]>([]);
-  loadingGooglePlaces = signal(false);
-
-  cuisineOptions = ['Pizzeria', 'Ristorante', 'Pub', 'Paninoteca', 'Bar', 'Braceria', 'Enoteca', 'Sushi', 'Pasticceria', 'Gelateria']; 
-  
   constructor(
     private route: ActivatedRoute,
     private restaurantService: RestaurantService,
@@ -74,8 +72,6 @@ export class RestaurantCreateComponent implements OnInit {
         this.googleMapsUrl.set(restaurant.googleMapsUrl || '');
         this.instagramUrl.set(restaurant.instagramUrl || '');
         this.loading.set(false);
-        this.similarRestaurants.set([]);
-        this.showDuplicateWarning.set(false);
       },
       error: (err) => {
         this.loading.set(false);
@@ -84,74 +80,21 @@ export class RestaurantCreateComponent implements OnInit {
     });
   }
 
-  onNameBlur(): void {
-    // Duplicate warning is requested only while creating a new restaurant.
-    if (this.isEditMode()) {
-      return;
-    }
-
-    const query = this.name().trim();
-    if (query.length < 2) {
-      this.similarRestaurants.set([]);
-      this.showDuplicateWarning.set(false);
-      this.googlePlaceSuggestions.set([]);
-      return;
-    }
-
-    this.checkingDuplicate.set(true);
-    this.restaurantService.searchRestaurants(query).subscribe({
-      next: (response) => {
-        this.checkingDuplicate.set(false);
-        this.similarRestaurants.set(response.restaurants);
-        this.showDuplicateWarning.set(response.restaurants.length > 0);
-
-        if (response.restaurants.length > 0) {
-          this.googlePlaceSuggestions.set([]);
-          return;
-        }
-
-        this.loadGooglePlaceSuggestions(query);
-      },
-      error: () => {
-        this.checkingDuplicate.set(false);
-        this.googlePlaceSuggestions.set([]);
-      }
-    });
-  }
-
-  dismissDuplicateWarning(): void {
-    this.showDuplicateWarning.set(false);
-  }
-
-  selectGooglePlaceSuggestion(suggestion: GooglePlaceSuggestion): void {
-    if (this.isEditMode()) {
-      return;
-    }
-
-    this.loadingGooglePlaces.set(true);
+  goTo(step: number): void {
+    this.step.set(Math.max(0, Math.min(step, this.steps.length - 1)));
+    if (step > 0) this.started.set(true);
     this.error.set('');
+    window.scrollTo({ top: 0 });
+  }
 
-    this.restaurantService.getGooglePlaceDetails(suggestion.placeId).subscribe({
-      next: (place) => {
-        this.name.set(place.name?.trim() || suggestion.mainText);
-        if (place.city?.trim()) {
-          this.address.set(place.city.trim());
-        }
-        if (place.mapsUrl?.trim()) {
-          this.googleMapsUrl.set(place.mapsUrl.trim());
-        }
-        this.googlePlaceSuggestions.set([]);
-        this.loadingGooglePlaces.set(false);
-      },
-      error: () => {
-        this.error.set('Impossibile recuperare i dettagli del luogo da Google Maps.');
-        this.loadingGooglePlaces.set(false);
-      }
-    });
+  setCoverUrl(value: string): void {
+    this.coverImageUrl.set(value);
+    this.coverFailed.set(false);
   }
 
   onSubmit(): void {
     if (!this.name().trim()) {
+      this.goTo(0);
       this.error.set('Il nome del luogo è obbligatorio.');
       return;
     }
@@ -212,12 +155,6 @@ export class RestaurantCreateComponent implements OnInit {
     return this.isEditMode() ? 'Modifica luogo' : 'Aggiungi luogo';
   }
 
-  getSubtitle(): string {
-    return this.isEditMode()
-      ? 'Aggiorna i dati del luogo mantenendo invariate le recensioni esistenti.'
-      : 'Crea un nuovo luogo compilando il form.';
-  }
-
   getSubmitLabel(): string {
     return this.isEditMode() ? 'Aggiorna luogo' : 'Crea luogo';
   }
@@ -242,19 +179,5 @@ export class RestaurantCreateComponent implements OnInit {
 
   goToSuggestions(): void {
     this.router.navigate(['/suggestions']);
-  }
-
-  private loadGooglePlaceSuggestions(query: string): void {
-    this.loadingGooglePlaces.set(true);
-    this.restaurantService.getGooglePlaceSuggestions(query).subscribe({
-      next: (response) => {
-        this.googlePlaceSuggestions.set(response.suggestions || []);
-        this.loadingGooglePlaces.set(false);
-      },
-      error: () => {
-        this.googlePlaceSuggestions.set([]);
-        this.loadingGooglePlaces.set(false);
-      }
-    });
   }
 }

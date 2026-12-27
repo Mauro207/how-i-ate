@@ -1,0 +1,29 @@
+.step { animation: rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.step[hidden] { display: none; }
+@keyframes rise { from { opacity: 0; translate: 0 1rem; } }
+
+.step-title { display: flex; align-items: center; gap: 1rem; margin: 1rem 0 0.75rem; }
+.step-title h2 { font-size: 1.75rem; font-weight: 900; letter-spacing: -0.02em; color: var(--md-on-surface); }
+.art { position: relative; display: grid; place-items: center; width: 4.5rem; height: 4.5rem; flex-shrink: 0; }
+.art span { position: absolute; inset: 0; background: #eaddff; }
+.art img { position: relative; width: 84%; height: auto; }
+
+/* Fissa sopra la navigazione: stessa posizione in ogni passaggio e su ogni schermo */
+form { padding-bottom: 5.5rem; }
+.actions { position: fixed; z-index: 20; left: 0.75rem; right: 0.75rem; bottom: calc(var(--mobile-nav-top) + 0.5rem); max-width: 40.5rem; margin-inline: auto; display: flex; gap: 0.5rem; padding: 0.5rem; background: rgba(255, 255, 255, 0.92); border-radius: 2.25rem; box-shadow: 0 6px 24px rgba(69, 39, 160, 0.18); backdrop-filter: blur(8px); }
+.back, .next { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3.5rem; padding: 0 1.25rem; font-weight: 800; }
+.next { flex: 1; color: #fff; background: #6750a4; }
+.next:disabled, .back:disabled { opacity: 0.5; }
+
+@media (min-width: 1024px) {
+  .actions { bottom: 1rem; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .art span { background: #4f378b; }
+  .actions { background: rgba(43, 41, 48, 0.94); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step { animation: none; }
+}

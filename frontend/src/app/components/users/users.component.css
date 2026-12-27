@@ -1,56 +1,66 @@
-:host {
-  display: block;
-}
+.summary { position: relative; display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; padding: 1.25rem; overflow: hidden; color: #fff; border-radius: 2rem; background: linear-gradient(150deg, #7c5fc4, #4527a0); }
+.summary img { width: 5.5rem; height: auto; }
 
-.user-delete-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-  background: rgb(28 27 31 / 0.62);
-  backdrop-filter: blur(4px);
-  animation: delete-backdrop-in 160ms ease-out both;
-}
+.row { display: flex; align-items: center; gap: 1rem; width: 100%; min-height: 5rem; padding: 0.75rem 1rem; text-align: left; }
+.row:active { background: rgba(103, 80, 164, 0.12); }
+.row:focus-visible { outline: 3px solid var(--md-primary); outline-offset: -3px; border-radius: inherit; }
+.muted { color: var(--md-on-surface-variant); }
+.chevron { width: 1.25rem; height: 1.25rem; flex-shrink: 0; opacity: 0.6; transition: rotate 0.35s var(--md-spring), transform 0.35s var(--md-spring); }
 
-.user-delete-dialog {
-  width: min(28rem, 100%);
-  padding: 1.5rem;
-  background: #fff;
-  border: 1px solid #f3f4f6;
-  border-radius: 1.5rem;
-  box-shadow: 0 24px 64px rgb(28 27 31 / 0.3);
-  animation: delete-dialog-in 220ms cubic-bezier(0.2, 0, 0, 1) both;
+.avatar, .dialog-icon { position: relative; display: grid; place-items: center; flex-shrink: 0; width: 3.25rem; height: 3.25rem; font-size: 1.25rem; font-weight: 900; }
+.avatar-shape { position: absolute; inset: 0; }
+.avatar.superadmin { color: #4a2f00; } .avatar.superadmin .avatar-shape { background: #ffdf9e; }
+.avatar.admin { color: #5e1133; } .avatar.admin .avatar-shape { background: #ffd9e3; }
+.avatar.user { color: #21005d; } .avatar.user .avatar-shape { background: #eaddff; }
+
+.role { display: inline-block; margin-top: 0.25rem; padding: 0.125rem 0.625rem; font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; border-radius: 999px; }
+.role.superadmin { color: #4a2f00; background: #ffdf9e; }
+.role.admin { color: #5e1133; background: #ffd9e3; }
+.role.user { color: #21005d; background: #eaddff; }
+
+.panel { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.4s var(--md-spring), visibility 0.4s; }
+.panel > div { min-height: 0; overflow: hidden; }
+.panel.open { grid-template-rows: 1fr; visibility: visible; }
+.panel-body { padding: 0.25rem 1rem 1rem; }
+.field { width: 100%; height: 3.25rem; padding: 0 1rem; font-size: 1rem; border: 2px solid transparent; border-radius: 1rem; background: #f3eeff; }
+.field:focus { outline: none; border-color: var(--md-primary); }
+.feedback { margin: 0.375rem 0.25rem 0; font-size: 0.8125rem; font-weight: 600; }
+.feedback.ok { color: #047857; background: none; }
+.feedback.bad { color: #b3261e; background: none; }
+
+.primary, .secondary, .danger { display: flex; flex: 1; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3.25rem; padding: 0 1rem; font-weight: 700; }
+.primary { color: #fff; background: #6750a4; }
+.danger { color: #fff; background: #b3261e; }
+.trash { display: grid; place-items: center; width: 3.25rem; height: 3.25rem; flex-shrink: 0; color: #b3261e; background: #fce8e6; }
+button:disabled { opacity: 0.5; }
+
+/* Dialogo: foglio dal basso su mobile, centrato da tablet in su */
+.backdrop { position: fixed; inset: 0; z-index: 60; padding: 0; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.45); animation: fade 0.2s; }
+.dialog { width: 100%; max-width: 28rem; max-height: 90dvh; overflow-y: auto; padding: 1.5rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px)); color: var(--md-on-surface); background: #fff; border-radius: 2rem 2rem 0 0; animation: rise 0.4s var(--md-spring); }
+.dialog-icon { margin-bottom: 1rem; color: #8c1d18; }
+.dialog-icon .avatar-shape { background: #fce8e6; }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { translate: 0 100%; } }
+
+@media (min-width: 640px) {
+  .backdrop { align-items: center; padding: 1rem; }
+  .dialog { border-radius: 2rem; }
 }
 
 @media (prefers-color-scheme: dark) {
-  .user-delete-dialog {
-    background: #2b2930;
-    border-color: rgb(255 255 255 / 0.1);
-  }
+  .field { background: #383342; }
+  .dialog { background: #2b2930; }
+  .avatar.superadmin { color: #ffdf9e; } .avatar.superadmin .avatar-shape, .role.superadmin { background: #4a3800; }
+  .avatar.admin { color: #ffd9e3; } .avatar.admin .avatar-shape, .role.admin { background: #633b48; }
+  .avatar.user { color: #eaddff; } .avatar.user .avatar-shape, .role.user { background: #4f378b; }
+  .role.superadmin { color: #ffdf9e; } .role.admin { color: #ffd9e3; } .role.user { color: #eaddff; }
+  .feedback.ok { color: #6ee7b7; }
+  .feedback.bad { color: #f2b8b5; }
+  .trash, .dialog-icon { color: #f9dedc; }
+  .trash, .dialog-icon .avatar-shape { background: #601410; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .user-delete-backdrop,
-  .user-delete-dialog {
-    animation: none;
-  }
-}
-
-@keyframes delete-backdrop-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes delete-dialog-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  .panel, .chevron { transition: none; }
+  .backdrop, .dialog { animation: none; }
 }

@@ -1,1 +1,146 @@
-/* Login component styles */
+:host { display: block; }
+
+/* Mobile first: hero a tutto schermo + pannello ancorato in basso */
+.login-page {
+  --bottom-extra: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 8%, rgba(255, 196, 87, 0.45), transparent 38%),
+    radial-gradient(circle at 92% 28%, rgba(255, 122, 150, 0.38), transparent 42%),
+    linear-gradient(165deg, #7c5fc4, #4527a0);
+}
+
+/* Spazio per gli inviti a installare l'app, fissi in fondo allo schermo */
+.has-install-button { --bottom-extra: 4.5rem; }
+.has-ios-hint { --bottom-extra: 7.5rem; }
+
+.hero {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 1rem) 1.5rem 1.75rem;
+  text-align: center;
+}
+
+.stage {
+  --size: clamp(7.5rem, 24vh, 13rem);
+  position: relative;
+  width: min(100%, 20rem, var(--size) * 1.6);
+  height: var(--size);
+  margin-bottom: 0.75rem;
+  transition: width 0.55s var(--ease), height 0.55s var(--ease);
+}
+
+.plate {
+  position: absolute;
+  inset: 4% 0;
+  margin: auto;
+  width: var(--size);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.06) 70%);
+}
+
+.art {
+  position: absolute;
+  height: auto;
+  filter: drop-shadow(0 12px 14px rgba(24, 10, 60, 0.35));
+  animation: float 5s ease-in-out infinite;
+  transition: width 0.55s var(--ease), left 0.55s var(--ease);
+}
+
+.art-bowl { width: var(--size); left: calc(50% - var(--size) / 2); top: 0; }
+.art-comment { width: calc(var(--size) * 0.5); left: 0; top: -2%; rotate: -10deg; animation-delay: -1.6s; }
+.art-coin { width: calc(var(--size) * 0.48); right: 0; bottom: -4%; rotate: 8deg; animation-delay: -3.2s; }
+
+/* Due blocchi che si scambiano il posto: invito iniziale e pannello di accesso */
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.55s var(--ease);
+}
+
+.reveal > div { min-height: 0; overflow: hidden; }
+.intro, .is-open .panel { grid-template-rows: 1fr; }
+.is-open .intro { grid-template-rows: 0fr; }
+
+.intro-content {
+  padding: 0.5rem 1.5rem calc(env(safe-area-inset-bottom, 0px) + var(--bottom-extra) + 1rem);
+  transition: opacity 0.2s;
+}
+
+.is-open .intro-content { opacity: 0; }
+
+.sheet {
+  padding: 1.75rem 1.5rem calc(env(safe-area-inset-bottom, 0px) + var(--bottom-extra));
+  border-radius: 2rem 2rem 0 0;
+}
+
+/* Il contenuto del pannello entra in sequenza */
+.sheet > * {
+  opacity: 0;
+  translate: 0 1.5rem;
+  transition: opacity 0.2s, translate 0.2s;
+}
+
+.is-open .sheet > * {
+  opacity: 1;
+  translate: 0;
+  transition: opacity 0.4s ease-out 0.18s, translate 0.55s var(--ease) 0.18s;
+}
+
+.is-open .sheet > form { transition-delay: 0.26s; }
+
+.error-box { animation: shake 0.35s ease-in-out; }
+
+@media (min-width: 640px) {
+  .login-page { align-items: center; justify-content: center; padding: 2rem 1rem; }
+  .hero { flex: 0 0 auto; }
+  .reveal { width: 100%; max-width: 28rem; }
+  .sheet { padding: 2rem; border-radius: 2rem; }
+}
+
+/* Telefoni compatti (es. iPhone SE): tutto visibile senza scorrere */
+@media (max-width: 639px) and (max-height: 740px) {
+  .is-open .hero { padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem); padding-bottom: 0.75rem; }
+  .is-open .stage { --size: 6rem; margin-bottom: 0.25rem; }
+  .sheet { padding-top: 1rem; }
+  .sheet h2 { margin-bottom: 0.5rem; }
+  .sheet input { height: 2.75rem; }
+  .sheet button[type='submit'] { height: 3rem; margin-top: 1rem !important; }
+  .sheet form > * + * { margin-top: 0.625rem; }
+}
+
+/* Schermi bassi (es. telefono in orizzontale) */
+@media (max-height: 520px) {
+  .stage { display: none; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .login-page {
+    background:
+      radial-gradient(circle at 15% 8%, rgba(255, 180, 70, 0.16), transparent 38%),
+      radial-gradient(circle at 92% 28%, rgba(255, 100, 140, 0.16), transparent 42%),
+      linear-gradient(165deg, #35285c, #17141f);
+  }
+}
+
+@keyframes float {
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes shake {
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art, .error-box { animation: none; }
+  .login-page * { transition: none !important; }
+}

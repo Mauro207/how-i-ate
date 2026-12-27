@@ -1,25 +1,31 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, map, switchMap, tap } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { NavigationComponent } from '../navigation/navigation.component';
 import { RestaurantService, Restaurant, RestaurantSearchResult } from '../../services/restaurant.service';
 import { AuthService, UserSearchResult } from '../../services/auth.service';
-import { LoadingIndicatorComponent } from '../loading-indicator/loading-indicator.component';
+import { CuisineIconComponent } from '../cuisine-icon/cuisine-icon.component';
+import { ScrollingTitleComponent } from '../scrolling-title/scrolling-title.component';
 
-type SearchResultItem =
-  | { type: 'restaurant'; id: string; title: string; subtitle?: string }
-  | { type: 'user'; id: string; title: string; subtitle?: string };
+interface SearchResultItem {
+  type: 'restaurant' | 'user';
+  id: string;
+  title: string;
+  subtitle?: string;
+  cuisine?: string;
+  link: string[];
+}
 
 @Component({
   selector: 'app-search',
   standalone: true,
-  imports: [CommonModule, FormsModule, NavigationComponent, LoadingIndicatorComponent],
+  imports: [RouterLink, NavigationComponent, CuisineIconComponent, ScrollingTitleComponent],
   templateUrl: './search.component.html',
-  styleUrl: './search.component.css'
+  styleUrls: ['../../styles/m3-page.css', './search.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SearchComponent implements OnInit {
   query = signal('');
@@ -27,11 +33,13 @@ export class SearchComponent implements OnInit {
   searchResults = signal<SearchResultItem[]>([]);
   randomRestaurants = signal<Restaurant[]>([]);
   totalRestaurants = signal(0);
+  loadingDefaults = signal(true);
+  readonly tones = ['violet', 'warm', 'rose'];
 
   private readonly queryInput$ = new Subject<string>();
   private readonly restaurantService = inject(RestaurantService);
   private readonly authService = inject(AuthService);
-  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   hasQuery = computed(() => this.query().trim().length > 0);
 
@@ -70,14 +78,17 @@ export class SearchComponent implements OnInit {
                 type: 'restaurant',
                 id: r._id,
                 title: r.name,
-                subtitle: [r.cuisine, r.address].filter(Boolean).join(' • ') || undefined
+                subtitle: [r.cuisine, r.address].filter(Boolean).join(' • ') || undefined,
+                cuisine: r.cuisine,
+                link: ['/restaurants', r._id]
               }));
 
               const userItems: SearchResultItem[] = users.users.map(u => ({
                 type: 'user',
                 id: u._id,
                 title: u.displayName?.trim() ? u.displayName : u.username,
-                subtitle: `@${u.username}`
+                subtitle: `@${u.username}`,
+                link: ['/profile', u._id, u.username]
               }));
 
               return [...restaurantItems, ...userItems];
@@ -88,7 +99,8 @@ export class SearchComponent implements OnInit {
               return of([] as SearchResultItem[]);
             })
           );
-        })
+        }),
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(items => this.searchResults.set(items));
   }
@@ -98,47 +110,8 @@ export class SearchComponent implements OnInit {
     this.queryInput$.next(value);
   }
 
-  openResult(item: SearchResultItem): void {
-    if (item.type === 'restaurant') {
-      this.router.navigate(['/restaurants', item.id]);
-      return;
-    }
-
-    const username = item.subtitle?.startsWith('@') ? item.subtitle.slice(1) : undefined;
-    if (username) {
-      this.router.navigate(['/profile', item.id, username]);
-      return;
-    }
-
-    this.router.navigate(['/profile', item.id]);
-  }
-
-  openRestaurant(id: string): void {
-    this.router.navigate(['/restaurants', id]);
-  }
-  
-  getCuisineIcon(cuisine?: string): string {
-    const value = (cuisine || '').toLowerCase();
-    if (value.includes('pizzeria')) return 'pizza';
-    if (value.includes('enoteca')) return 'wine';
-    if (value.includes('sushi')) return 'sushi';
-    if (value.includes('paninoteca')) return 'burger';
-    if (value.includes('bar')) return 'coffee';
-    if (value.includes('gelateria') || value.includes('gelaterie')) return 'icecream';
-    if (value.includes('pasticceria') || value.includes('pasticcerie')) return 'pastry';
-    if (value.includes('dessert')) return 'dessert';
-    return 'generic';
-  }
-
-  formatRestaurantSubtitle(restaurant: Restaurant): string {
-    const parts = [restaurant.cuisine, restaurant.address].filter(
-      (value): value is string => Boolean(value)
-    );
-    return parts.join(' • ') || 'Dettagli non disponibili';
-  }
-
-  trackBySearchItem(_index: number, item: SearchResultItem): string {
-    return `${item.type}-${item.id}`;
+  clear(): void {
+    this.queryInput$.next('');
   }
 
   private loadDefaultSections(): void {
@@ -149,10 +122,12 @@ export class SearchComponent implements OnInit {
           .sort(() => Math.random() - 0.5)
           .slice(0, 5);
         this.randomRestaurants.set(shuffled);
+        this.loadingDefaults.set(false);
       },
       error: () => {
         this.totalRestaurants.set(0);
         this.randomRestaurants.set([]);
+        this.loadingDefaults.set(false);
       }
     });
   }

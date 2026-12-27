@@ -1,0 +1,30 @@
+/* Contenuto generato da marked: fuori dall'incapsulamento del componente */
+:host ::ng-deep .markdown-content { font-size: 0.9375rem; line-height: 1.65; overflow-wrap: anywhere; }
+:host ::ng-deep .markdown-content > :first-child { margin-top: 0; }
+:host ::ng-deep .markdown-content > :last-child { margin-bottom: 0; }
+:host ::ng-deep .markdown-content :is(h1, h2, h3) { margin: 1.25rem 0 0.625rem; font-weight: 800; line-height: 1.25; }
+:host ::ng-deep .markdown-content h1 { font-size: 1.4rem; }
+:host ::ng-deep .markdown-content h2 { font-size: 1.2rem; color: var(--md-primary); }
+:host ::ng-deep .markdown-content h3 { font-size: 1.05rem; }
+:host ::ng-deep .markdown-content p { margin-bottom: 0.75rem; }
+:host ::ng-deep .markdown-content :is(ul, ol) { display: flex; flex-direction: column; gap: 3px; margin-bottom: 0.875rem; }
+:host ::ng-deep .markdown-content ol { padding-left: 1.35rem; list-style: decimal; }
+
+/* Ogni voce di elenco è un segmento, come nelle altre pagine */
+:host ::ng-deep .markdown-content ul > li { padding: 0.75rem 1rem; background: #f5f1fd; border-radius: 0.375rem; }
+:host ::ng-deep .markdown-content ul > li:first-child { border-top-left-radius: 1.25rem; border-top-right-radius: 1.25rem; }
+:host ::ng-deep .markdown-content ul > li:last-child { border-bottom-left-radius: 1.25rem; border-bottom-right-radius: 1.25rem; }
+:host ::ng-deep .markdown-content li > ul { margin: 0.5rem 0 0; }
+
+:host ::ng-deep .markdown-content strong { font-weight: 800; }
+:host ::ng-deep .markdown-content a { color: var(--md-primary); text-decoration: underline; }
+:host ::ng-deep .markdown-content code { padding: 0.1rem 0.35rem; font-size: 0.85em; background: var(--md-surface-container-high); border-radius: 0.375rem; }
+:host ::ng-deep .markdown-content pre { margin-bottom: 0.875rem; padding: 0.875rem; overflow-x: auto; background: var(--md-surface-container-high); border-radius: 1rem; }
+:host ::ng-deep .markdown-content pre code { padding: 0; background: none; }
+:host ::ng-deep .markdown-content blockquote { margin-bottom: 0.875rem; padding-left: 0.875rem; border-left: 4px solid var(--md-primary); }
+:host ::ng-deep .markdown-content hr { margin: 1rem 0; border-color: var(--md-outline-variant); }
+:host ::ng-deep .markdown-content img { max-width: 100%; border-radius: 1rem; }
+
+@media (prefers-color-scheme: dark) {
+  :host ::ng-deep .markdown-content ul > li { background: #383342; }
+}

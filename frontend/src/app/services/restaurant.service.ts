@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { map, tap, timeout } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { readHomeCache } from './home-cache';
 
 export interface Restaurant {
   _id: string;
@@ -117,6 +118,22 @@ export class RestaurantService {
   // Cache in-memory per il dettaglio ristorante (invalidata su update/delete)
   private restaurantCache = new Map<string, Restaurant>();
 
+  // Ultime recensioni viste per luogo: mostrate subito, poi riaggiornate
+  private reviewsCache = new Map<string, Review[]>();
+
+  /** Quello che si sa già di un luogo, senza chiamare il server (anche solo i dati della home). */
+  peekRestaurant(id: string): Restaurant | null {
+    return (
+      this.restaurantCache.get(id) ??
+      readHomeCache<Restaurant[]>('recent')?.find((r) => r._id === id) ??
+      null
+    );
+  }
+
+  peekReviews(id: string): Review[] | null {
+    return this.reviewsCache.get(id) ?? null;
+  }
+
   /** Rimuove le voci correlate a un ristorante dalla CacheStorage del Service Worker. */
   private async invalidateSwCache(id: string): Promise<void> {
     if (!('caches' in window)) return;
@@ -202,9 +219,9 @@ export class RestaurantService {
   }
 
   getRestaurantReviews(restaurantId: string): Observable<{ count: number; reviews: Review[] }> {
-    return this.http.get<{ count: number; reviews: Review[] }>(
-      `${this.apiUrl}/reviews/restaurant/${restaurantId}`
-    );
+    return this.http
+      .get<{ count: number; reviews: Review[] }>(`${this.apiUrl}/reviews/restaurant/${restaurantId}`)
+      .pipe(tap((res) => this.reviewsCache.set(restaurantId, res.reviews)));
   }
 
   summarizeRestaurantFeedback(restaurantId: string): Observable<FeedbackSummaryResponse> {

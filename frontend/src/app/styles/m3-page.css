@@ -1,0 +1,27 @@
+/* Elementi M3 Expressive comuni alle pagine a elenco */
+:host { display: block; }
+
+.group { display: flex; flex-direction: column; gap: 3px; }
+.segment { overflow: hidden; background: #fff; color: var(--md-on-surface); border-radius: 0.5rem; }
+.segment:first-child { border-top-left-radius: 1.75rem; border-top-right-radius: 1.75rem; }
+.segment:last-child { border-bottom-left-radius: 1.75rem; border-bottom-right-radius: 1.75rem; }
+
+.empty { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: 2.5rem 1.5rem; text-align: center; font-weight: 700; color: var(--md-on-surface); background: #fff; border-radius: 1.75rem; }
+.empty img { width: 6rem; height: auto; }
+
+.note { margin-bottom: 1rem; padding: 0.875rem 1.25rem; font-size: 0.875rem; font-weight: 600; border-radius: 1.25rem; }
+.ok { color: #065f46; background: #d1fae5; }
+.bad { color: #8c1d18; background: #fce8e6; }
+
+.enter { animation: enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 50ms) backwards; }
+@keyframes enter { from { opacity: 0; translate: 0 1rem; } }
+
+@media (prefers-color-scheme: dark) {
+  .segment, .empty { background: #2b2930; }
+  .ok { color: #a7f3d0; background: #064e3b; }
+  .bad { color: #f9dedc; background: #601410; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter { animation: none; }
+}

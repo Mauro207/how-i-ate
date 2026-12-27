@@ -1,23 +1,27 @@
-import { Component, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { RestaurantService, Suggestion } from '../../services/restaurant.service';
 import { NavigationComponent } from '../navigation/navigation.component';
+import { CuisineIconComponent } from '../cuisine-icon/cuisine-icon.component';
+import { ScrollingTitleComponent } from '../scrolling-title/scrolling-title.component';
 import { Title } from '@angular/platform-browser';
 import { SuggestionsBadgeService } from '../../services/suggestions-badge.service';
 
 @Component({
   selector: 'app-suggestions',
   standalone: true,
-  imports: [CommonModule, NavigationComponent],
+  imports: [DatePipe, NavigationComponent, CuisineIconComponent, ScrollingTitleComponent],
   templateUrl: './suggestions.component.html',
-  styleUrl: './suggestions.component.css'
+  styleUrls: ['../../styles/m3-page.css', './suggestions.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SuggestionsComponent implements OnInit {
   suggestions = signal<Suggestion[]>([]);
   loading = signal(true);
   error = signal('');
   actionLoading = signal<string | null>(null);
+  rejecting = signal(false);
 
   constructor(
     private restaurantService: RestaurantService,
@@ -49,6 +53,7 @@ export class SuggestionsComponent implements OnInit {
   }
 
   approve(id: string): void {
+    this.rejecting.set(false);
     this.actionLoading.set(id);
     this.restaurantService.approveSuggestion(id).subscribe({
       next: (resp) => {
@@ -65,6 +70,7 @@ export class SuggestionsComponent implements OnInit {
   }
 
   reject(id: string): void {
+    this.rejecting.set(true);
     this.actionLoading.set(id);
     this.restaurantService.rejectSuggestion(id).subscribe({
       next: () => {

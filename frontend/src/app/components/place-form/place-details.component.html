@@ -1,0 +1,20 @@
+<div class="card stack">
+  <div role="group" aria-labelledby="cuisine-label">
+    <p id="cuisine-label" class="label">Tipo di luogo</p>
+    <div class="chips">
+      @for (option of options(); track option) {
+        <button type="button" class="chip md-button" [disabled]="disabled()" [attr.aria-pressed]="cuisine() === option" (click)="toggle(option)">
+          <app-cuisine-icon class="w-5 h-5" [cuisine]="option" />
+          {{ option }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div>
+    <label for="address" class="label">Indirizzo</label>
+    <input id="address" type="text" class="field" placeholder="Inserisci indirizzo luogo" [value]="address()" [disabled]="disabled()" (input)="address.set($any($event.target).value)" />
+  </div>
+
+  <ng-content />
+</div>
