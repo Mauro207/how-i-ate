@@ -12,7 +12,7 @@ import { formatRating } from '../../utils/rating.utils';
   standalone: true,
   imports: [RouterLink, NavigationComponent, CuisineIconComponent, ReviewFlowComponent],
   templateUrl: './restaurant-detail.component.html',
-  styleUrl: './restaurant-detail.component.css',
+  styleUrls: ['./restaurant-detail.component.css', './cover-loader.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RestaurantDetailComponent implements OnInit {
@@ -22,6 +22,11 @@ export class RestaurantDetailComponent implements OnInit {
   reviewAccordionOpen = signal<Record<string, boolean>>({});
   reviewActionsMenuOpen = signal<Record<string, boolean>>({});
   coverImageLoadFailed = signal(false);
+  // Si memorizza l'indirizzo, così cambiando luogo o copertina si riparte da zero
+  private readonly loadedCover = signal('');
+  private readonly revealedCover = signal('');
+  coverReady = computed(() => this.loadedCover() === this.restaurant()?.coverImageUrl);
+  coverRevealed = computed(() => this.revealedCover() === this.restaurant()?.coverImageUrl);
   loading = signal(true);
   error = signal('');
   reviewsError = signal('');
@@ -96,6 +101,17 @@ export class RestaurantDetailComponent implements OnInit {
         }
       }
     });
+  }
+
+  onCoverImageLoad(event: Event): void {
+    const image = event.target as HTMLImageElement;
+    const url = this.restaurant()?.coverImageUrl ?? '';
+    // decode() evita che la foto compaia a strisce durante la comparsa
+    image.decode().catch(() => undefined).then(() => this.loadedCover.set(url));
+  }
+
+  onCoverRevealed(): void {
+    this.revealedCover.set(this.loadedCover());
   }
 
   onCoverImageError(): void {

@@ -35,7 +35,16 @@
         <!-- Intestazione: foto se presente, altrimenti superficie viola -->
         <header class="hero enter" [class.has-cover]="hasCover()">
           @if (hasCover()) {
-            <img class="cover" [src]="place.coverImageUrl" alt="" fetchpriority="high" decoding="async" (error)="onCoverImageError()" />
+            <!-- Segnaposto animato: la foto si vede solo quando è scaricata per intero -->
+            @if (!coverRevealed()) {
+              <span class="cover-loader" aria-hidden="true">
+                <span class="blob blob-a shape-flower"></span>
+                <span class="blob blob-b shape-cookie"></span>
+                <span class="mascot"><img src="/assets/review/place-3d.webp" alt="" width="200" height="200" /></span>
+                <span class="sheen"></span>
+              </span>
+            }
+            <img class="cover" [class.ready]="coverReady()" [src]="place.coverImageUrl" alt="" fetchpriority="high" decoding="async" (load)="onCoverImageLoad($event)" (animationend)="onCoverRevealed()" (error)="onCoverImageError()" />
             <span class="scrim"></span>
           }
           @if (averageRating(); as average) {
