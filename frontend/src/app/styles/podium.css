@@ -1,0 +1,32 @@
+/* Podio compatto: medaglia a lato, nome sopra, categoria e voto sotto */
+.pod { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; column-gap: 0.75rem; row-gap: 0.25rem; min-width: 0; padding: 0.625rem 0.75rem; border-radius: 1.25rem; color: #1d1b20; }
+.gold { --accent: #7c5800; background: #ffdf9e; }
+.silver { --accent: #50586b; background: #e1e2ec; }
+.bronze { --accent: #83441e; background: #ffdbc8; }
+
+.pod__top { display: contents; }
+.medal { grid-row: span 2; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; font-size: 1.0625rem; font-weight: 900; color: #fff; background: var(--accent); }
+.pod__name { min-width: 0; font-size: 1.0625rem; font-weight: 800; line-height: 1.3; }
+.pod__meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.375rem; min-width: 0; }
+.pod .chip { margin: 0; padding: 0.1875rem 0.5rem; font-size: 0.75rem; font-weight: 700; color: var(--accent); background: rgba(255, 255, 255, 0.6); }
+.pod__score { display: flex; align-items: center; gap: 0.25rem; margin-left: auto; padding: 0.125rem 0.625rem; white-space: nowrap; background: #fff; border-radius: 999px; }
+.pod__score svg { width: 0.9375rem; height: 0.9375rem; color: var(--accent); }
+.pod__score strong { font-size: 1.0625rem; font-weight: 900; line-height: 1.4; }
+.pod__score span { font-size: 0.75rem; font-weight: 600; color: #49454f; }
+
+/* Il primo resta un filo più grande */
+.pod--first { padding: 0.875rem 0.75rem; }
+.pod--first .medal { width: 3rem; height: 3rem; font-size: 1.375rem; }
+.pod--first .pod__name { font-size: 1.1875rem; }
+.pod--first .pod__score strong { font-size: 1.25rem; }
+
+@media (prefers-color-scheme: dark) {
+  .pod { color: #fff; }
+  .gold { --accent: #f6be48; background: #4a3800; }
+  .silver { --accent: #c0c6dc; background: #3f4759; }
+  .bronze { --accent: #ffb68c; background: #5c2e10; }
+  .medal { color: #1c1b1f; }
+  .pod .chip { background: rgba(0, 0, 0, 0.28); }
+  .pod__score { background: rgba(0, 0, 0, 0.4); }
+  .pod__score span { color: #e6e1e5; }
+}

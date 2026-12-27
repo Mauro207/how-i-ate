@@ -10,7 +10,7 @@ import { ScrollingTitleComponent } from '../scrolling-title/scrolling-title.comp
   standalone: true,
   imports: [RouterLink, ScrollingTitleComponent],
   templateUrl: './ranking-widget.component.html',
-  styleUrl: './ranking-widget.component.css',
+  styleUrls: ['./ranking-widget.component.css', '../../styles/podium.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RankingWidgetComponent implements OnInit {
@@ -37,8 +37,7 @@ export class RankingWidgetComponent implements OnInit {
     return rankings.slice(0, this.TOP_RANKINGS_COUNT);
   });
 
-  leader = computed(() => this.topRankings().at(0));
-  runnersUp = computed(() => this.topRankings().slice(1, 3));
+  podium = computed(() => this.topRankings().slice(0, 3));
   others = computed(() => this.topRankings().slice(3));
 
   ngOnInit(): void {

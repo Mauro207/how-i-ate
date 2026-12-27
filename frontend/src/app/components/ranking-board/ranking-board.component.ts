@@ -17,7 +17,7 @@ export interface RankingEntry {
   standalone: true,
   imports: [RouterLink, ScrollingTitleComponent],
   templateUrl: './ranking-board.component.html',
-  styleUrls: ['../../styles/m3-page.css', './ranking-board.component.css'],
+  styleUrls: ['../../styles/m3-page.css', './ranking-board.component.css', '../../styles/podium.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RankingBoardComponent {

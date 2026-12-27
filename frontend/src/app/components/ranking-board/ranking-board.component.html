@@ -48,11 +48,9 @@
 
   @if (loading()) {
     <div class="space-y-3 animate-pulse" role="status" aria-label="Caricamento della classifica">
-      <div class="h-28 bg-white rounded-[1.75rem] dark:bg-[#2b2930]"></div>
-      <div class="grid grid-cols-2 gap-3">
-        <div class="h-36 bg-white rounded-[1.75rem] dark:bg-[#2b2930]"></div>
-        <div class="h-36 bg-white rounded-[1.75rem] dark:bg-[#2b2930]"></div>
-      </div>
+      <div class="h-20 bg-white rounded-[1.25rem] dark:bg-[#2b2930]"></div>
+      <div class="h-20 bg-white rounded-[1.25rem] dark:bg-[#2b2930]"></div>
+      <div class="h-20 bg-white rounded-[1.25rem] dark:bg-[#2b2930]"></div>
       <div class="group">
         @for (i of [1, 2, 3, 4]; track i) {
           <div class="h-16 segment"></div>
@@ -72,23 +70,25 @@
       <p>{{ emptyText() }}</p>
     </div>
   } @else {
-    <ol class="grid grid-cols-2 gap-3">
+    <ol class="flex flex-col gap-3">
       @for (rank of podium(); track rank.restaurantId; let i = $index) {
-        <li class="min-w-0 enter" [class.col-span-2]="i === 0" [style.--i]="i">
-          <a [routerLink]="['/restaurants', rank.restaurantId]" class="card" [class]="['gold', 'silver', 'bronze'][i]" [class.leader]="i === 0">
-            <span class="medal shape-cookie">{{ i + 1 }}</span>
-            <span class="info">
-              <app-scrolling-title class="name" [text]="rank.restaurantName" />
+        <li class="min-w-0 enter" [style.--i]="i">
+          <a [routerLink]="['/restaurants', rank.restaurantId]" class="card pod" [class]="['gold', 'silver', 'bronze'][i]" [class.pod--first]="i === 0">
+            <span class="pod__top">
+              <span class="medal shape-cookie">{{ i + 1 }}</span>
+              <app-scrolling-title class="pod__name" [text]="rank.restaurantName" />
+            </span>
+            <span class="pod__meta">
               @if (rank.cuisine) {
                 <span class="chip">{{ rank.cuisine }}</span>
               }
-            </span>
-            <span class="score">
-              <svg class="w-4 h-4 star" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
-              {{ formatRating(rank.averageRating) }}
-              @if (rank.reviewCount !== undefined) {
-                <small>({{ rank.reviewCount }})</small>
-              }
+              <span class="pod__score">
+                <svg fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+                <strong>{{ formatRating(rank.averageRating) }}</strong>
+                @if (rank.reviewCount !== undefined) {
+                  <span>({{ rank.reviewCount }})</span>
+                }
+              </span>
             </span>
           </a>
         </li>
