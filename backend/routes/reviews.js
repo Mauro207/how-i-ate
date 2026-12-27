@@ -7,6 +7,29 @@ const { authenticate, authorize } = require('../middleware/auth');
 const { writeLimiter } = require('../middleware/rateLimiter');
 const { sortRankings, toRankingAverage } = require('../utils/ranking');
 
+const { sendPushToUsers } = require('../services/pushNotifications');
+
+// Avvisa chi ha aggiunto, proposto o già recensito il luogo
+const notifyNewReview = async (restaurant, review, authorId) => {
+  try {
+    const reviewers = await Review.find({ restaurant: restaurant._id }).distinct('user');
+    const recipients = [...new Set(
+      [restaurant.createdBy, restaurant.suggestedBy, ...reviewers].filter(Boolean).map(String)
+    )].filter(id => id !== String(authorId));
+    if (!recipients.length) return;
+
+    const author = review.user?.displayName || review.user?.username || 'Qualcuno';
+    await sendPushToUsers(recipients, {
+      title: 'Nuova recensione',
+      body: `${author} ha recensito "${restaurant.name}"`,
+      url: `/restaurants/${restaurant._id}`,
+      tag: `review-${restaurant._id}`
+    });
+  } catch (error) {
+    console.error('[push] Errore invio notifica recensione:', error.message);
+  }
+};
+
 const router = express.Router();
 
 const withAuthorFallback = (review) => {
@@ -400,6 +423,8 @@ router.post('/restaurant/:restaurantId', writeLimiter, authenticate, async (req,
     
     await review.populate('user', 'username email displayName');
     await review.populate('restaurant', 'name');
+
+    await notifyNewReview(restaurant, review, req.user.userId);
     
     res.status(201).json({
       message: 'Review created successfully',

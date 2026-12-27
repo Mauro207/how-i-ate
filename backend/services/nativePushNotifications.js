@@ -90,8 +90,8 @@ const sendNativePushToDevices = async (devices, payload) => {
   };
 };
 
-const sendNativeToAll = async (payload) => {
-  const devices = await NativePushDevice.find({ provider: 'apns' });
+const sendNativeToAll = async (payload, filter = {}) => {
+  const devices = await NativePushDevice.find({ ...filter, provider: 'apns' });
   const summary = await sendNativePushToDevices(devices, payload);
   console.log(`[apns] Notifiche native inviate: ${summary.sent}/${summary.total} (rimosse: ${summary.removed})`);
   return summary;

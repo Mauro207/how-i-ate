@@ -24,7 +24,8 @@ const normalizePayload = (payload) => JSON.stringify({
 
 const sendPushNotification = async (subscriptionDoc, payload) => {
   try {
-    await webpush.sendNotification(subscriptionDoc.subscription, normalizePayload(payload));
+    // TTL: un avviso non consegnato entro un giorno non serve più
+    await webpush.sendNotification(subscriptionDoc.subscription, normalizePayload(payload), { TTL: 24 * 60 * 60, timeout: 8000 });
     return { sent: true, removed: false };
   } catch (error) {
     if (shouldRemoveSubscription(error)) {
@@ -63,11 +64,13 @@ const sendPushToSubscriptions = async (subscriptions, payload) => {
   };
 };
 
-const sendPushToAll = async (payload) => {
-  const subscriptions = await PushSubscription.find();
+const sendPushToAll = async (payload, { exclude = [] } = {}) => {
+  const excluded = exclude.filter(Boolean);
+  const filter = excluded.length ? { user: { $nin: excluded } } : {};
+  const subscriptions = await PushSubscription.find(filter);
   const [webSummary, nativeSummary] = await Promise.all([
     sendPushToSubscriptions(subscriptions, payload),
-    sendNativeToAll(payload)
+    sendNativeToAll(payload, filter)
   ]);
 
   const summary = {

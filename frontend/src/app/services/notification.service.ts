@@ -21,7 +21,22 @@ export class NotificationService {
 
   /** true se il browser mostra la sezione notifiche (anche su Safari) */
   get isUIVisible(): boolean {
-    return 'Notification' in window;
+    return 'Notification' in window || this.isIos;
+  }
+
+  /** Su iPhone e iPad le notifiche esistono solo nell'app aggiunta alla schermata Home */
+  get needsInstall(): boolean {
+    return this.isIos && !this.isStandalone;
+  }
+
+  get isStandalone(): boolean {
+    return window.matchMedia?.('(display-mode: standalone)').matches === true ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  }
+
+  private get isIos(): boolean {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
 
   /** true = il browser supporta completamente le Push API */
@@ -79,27 +94,46 @@ export class NotificationService {
     this.notificationsEnabled.set(false);
   }
 
-  /** Sincronizza lo stato (utile all'avvio o dopo login) */
+  /**
+   * Riallinea il dispositivo all'account collegato (avvio e login).
+   * Se l'utente le aveva attivate e il browser ha perso l'iscrizione, la ricrea.
+   */
   async syncStatus(): Promise<void> {
     if (!this.isSupported) return;
 
+    const wanted = localStorage.getItem(this.LOCAL_KEY) === 'true';
     const registration = await navigator.serviceWorker.getRegistration(this.SW_PATH);
-    if (!registration) {
+    const subscription = await registration?.pushManager.getSubscription();
+
+    if (Notification.permission !== 'granted' || (!subscription && !wanted)) {
       this.notificationsEnabled.set(false);
-      localStorage.setItem(this.LOCAL_KEY, 'false');
       return;
     }
 
-    const subscription = await registration.pushManager.getSubscription();
-    const active = !!subscription && Notification.permission === 'granted';
-    this.notificationsEnabled.set(active);
-    localStorage.setItem(this.LOCAL_KEY, String(active));
+    // Con il permesso già concesso enable() non mostra richieste: registra e salva
+    await this.enable().catch(() => this.notificationsEnabled.set(!!subscription));
+  }
 
-    if (active) {
-      await this.http.post(`${this.apiUrl}/subscribe`, {
-        subscription: subscription.toJSON(),
-        client: this.getClientInfo()
-      }).toPromise().catch(() => undefined);
+  /**
+   * Al logout scollega il dispositivo dall'account, lasciando la preferenza:
+   * al prossimo accesso syncStatus() lo ricollega.
+   */
+  async detach(token: string | null): Promise<void> {
+    if (!this.isSupported) return;
+
+    const registration = await navigator.serviceWorker.getRegistration(this.SW_PATH);
+    const subscription = await registration?.pushManager.getSubscription();
+    if (!subscription) return;
+
+    try {
+      if (!token) throw new Error('Sessione scaduta');
+      await this.http.delete(`${this.apiUrl}/unsubscribe`, {
+        body: { endpoint: subscription.endpoint },
+        headers: { Authorization: `Bearer ${token}` }
+      }).toPromise();
+    } catch {
+      // Se il server non risponde, chiudiamo l'iscrizione nel browser: nessun avviso arriverà più
+      await subscription.unsubscribe();
     }
   }
 
@@ -122,8 +156,7 @@ export class NotificationService {
 
   private getClientInfo(): { browser: string; platform: string; standalone: boolean } {
     const ua = navigator.userAgent;
-    const standalone = window.matchMedia('(display-mode: standalone)').matches ||
-      (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    const standalone = this.isStandalone;
 
     let browser = 'unknown';
     if (/CriOS|Chrome|Chromium/i.test(ua) && !/Edg|OPR/i.test(ua)) browser = 'chrome';

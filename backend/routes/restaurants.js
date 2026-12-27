@@ -491,12 +491,12 @@ router.post('/', writeLimiter, authenticate, authorize('admin', 'superadmin'), a
     
     await restaurant.populate('createdBy', 'username email displayName');
 
-    // Send push notifications to all subscribers (non-blocking)
-    sendPushToAll({
+    // Attendiamo l'invio: su Vercel la funzione può essere sospesa dopo la risposta
+    await sendPushToAll({
       title: 'Nuovo luogo aggiunto!',
       body: `Ora puoi recensire "${name}"!`,
       url: `/restaurants/${restaurant._id}`
-    }).catch(err => console.error('[push] Errore invio notifica nuovo luogo:', err.message));
+    }, { exclude: [req.user.userId] }).catch(err => console.error('[push] Errore invio notifica nuovo luogo:', err.message));
 
     res.status(201).json({
       message: 'Restaurant created successfully',

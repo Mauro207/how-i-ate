@@ -6,6 +6,7 @@ import { timeout } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { TokenStorageService } from './token-storage.service';
 import { clearHomeCache } from './home-cache';
+import { NotificationService } from './notification.service';
 
 export interface User {
   id: string;
@@ -51,6 +52,7 @@ export class AuthService {
   private readonly userCacheKey = 'auth_user_profile';
   private http = inject(HttpClient);
   private tokenStorage = inject(TokenStorageService);
+  private notifications = inject(NotificationService);
 
   currentUser = signal<User | null>(null);
   isAuthenticated = signal<boolean>(false);
@@ -157,6 +159,7 @@ export class AuthService {
   }
 
   logout(): void {
+    void this.notifications.detach(this.getToken()).catch(() => undefined);
     this.tokenStorage.clearToken();
     this.clearCachedUser();
     clearHomeCache();
@@ -217,6 +220,7 @@ export class AuthService {
         error: (err) => {
           // Only invalidate session when the backend explicitly rejects the token.
           if (err.status === 401 || err.status === 403) {
+            void this.notifications.detach(null).catch(() => undefined);
             this.tokenStorage.clearToken();
             this.clearCachedUser();
             this.currentUser.set(null);

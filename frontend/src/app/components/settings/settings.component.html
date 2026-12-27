@@ -95,7 +95,9 @@
           <div class="panel" [class.open]="notificationsSectionOpen()">
             <div>
               <div class="panel-body">
-                @if (!notificationsSupported) {
+                @if (notificationService.needsInstall) {
+                  <p class="note info-note">Su iPhone e iPad le notifiche funzionano dall'app installata: tocca <strong>Condividi</strong>, poi <strong>Aggiungi alla schermata Home</strong> e apri How I Ate dalla nuova icona.</p>
+                } @else if (!notificationsSupported) {
                   <p class="note info-note">Le notifiche push non sono supportate in questo browser. Prova con Chrome, Firefox o Safari 16.4+.</p>
                 } @else {
                   @if (notificationPermissionDenied) {
@@ -118,7 +120,7 @@
                       <p class="font-bold">Notifiche push</p>
                       <small>
                         @if (notificationService.notificationsEnabled()) {
-                          Attive — riceverai notifiche sui nuovi luoghi
+                          Attive — nuovi luoghi e recensioni
                         } @else {
                           Disattivate
                         }

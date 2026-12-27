@@ -2,6 +2,7 @@ const express = require('express');
 const PushSubscription = require('../models/PushSubscription');
 const NativePushDevice = require('../models/NativePushDevice');
 const NotificationRun = require('../models/NotificationRun');
+const Review = require('../models/Review');
 const { authenticate } = require('../middleware/auth');
 const { getPushConfig } = require('../config/push');
 const { getAPNSConfig } = require('../config/apns');
@@ -164,25 +165,21 @@ const getRomeParts = (date = new Date()) => {
   };
 };
 
+// Il cron parte alle 20:30 UTC, ma sul piano Hobby di Vercel in un minuto qualsiasi dell'ora:
+// in Italia sono quindi le 21 (ora solare) o le 22 (ora legale) di domenica
 const isWeeklyReminderWindow = (date = new Date()) => {
   const rome = getRomeParts(date);
-  return rome.weekday === 'Sun' &&
-    (rome.hour === 21 || rome.hour === 22) &&
-    rome.minute >= 20 &&
-    rome.minute <= 45;
+  return rome.weekday === 'Sun' && (rome.hour === 21 || rome.hour === 22);
 };
 
+// Senza CRON_SECRET l'endpoint è aperto solo in locale
 const authorizeCron = (req) => {
   const configuredSecret = process.env.CRON_SECRET;
-  if (!configuredSecret) return true;
+  if (!configuredSecret) return !process.env.VERCEL && process.env.NODE_ENV !== 'production';
 
-  const authHeader = req.get('authorization') || '';
-  const headerSecret = req.get('x-cron-secret');
-  const querySecret = req.query.secret;
-
-  return authHeader === `Bearer ${configuredSecret}` ||
-    headerSecret === configuredSecret ||
-    querySecret === configuredSecret;
+  return req.get('authorization') === `Bearer ${configuredSecret}` ||
+    req.get('x-cron-secret') === configuredSecret ||
+    req.query.secret === configuredSecret;
 };
 
 // GET/POST /api/notifications/weekly-review-reminder — scheduled weekly push reminder
@@ -212,6 +209,10 @@ const weeklyReviewReminder = async (req, res) => {
 
     const run = existingRun || await NotificationRun.create({ key: runKey, type: 'weekly-review-reminder' });
 
+    // Chi ha già recensito negli ultimi 7 giorni non ha bisogno del promemoria
+    const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const activeUsers = await Review.find({ createdAt: { $gte: weekAgo } }).distinct('user');
+
     const summary = await sendPushToAll({
       title: 'Com’è andata a cena?',
       body: 'Hai provato un posto questa settimana? Lascia una recensione su How I Ate.',
@@ -221,7 +222,7 @@ const weeklyReviewReminder = async (req, res) => {
       actions: [
         { action: 'review', title: 'Recensisci' }
       ]
-    });
+    }, { exclude: activeUsers });
 
     run.sent = summary.sent;
     run.failed = summary.failed;

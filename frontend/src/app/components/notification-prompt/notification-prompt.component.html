@@ -1,0 +1,19 @@
+@if (visible()) {
+  <aside class="mb-4 p-5 rounded-[2rem] bg-[#eaddff] text-[#21005d] dark:bg-[#4a4458] dark:text-[#eaddff]" aria-label="Attiva le notifiche">
+    <div class="flex items-center gap-4">
+      <span class="grid w-14 h-14 shrink-0 place-items-center bg-[#6750a4] text-white shape-cookie dark:bg-[#d0bcff] dark:text-[#381e72]">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 17h5l-1.4-1.4a2 2 0 0 1-.6-1.4V11a6 6 0 0 0-4-5.7V5a2 2 0 1 0-4 0v.3C7.7 6.2 6 8.4 6 11v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 1 1-6 0v-1m6 0H9" /></svg>
+      </span>
+      <p class="text-lg font-extrabold leading-tight">Scopri subito nuovi luoghi e recensioni</p>
+    </div>
+    @if (error()) {
+      <p class="mt-3 text-sm font-semibold text-red-700 dark:text-red-300" role="alert">{{ error() }}</p>
+    }
+    <div class="flex justify-end gap-2 mt-4">
+      <button type="button" class="h-12 px-5 font-bold md-button" (click)="dismiss()">Non ora</button>
+      <button type="button" class="h-12 px-6 font-bold text-white bg-[#6750a4] md-button disabled:opacity-60 dark:bg-[#d0bcff] dark:text-[#381e72]" [disabled]="loading()" (click)="enable()">
+        {{ loading() ? 'Attivo…' : 'Attiva' }}
+      </button>
+    </div>
+  </aside>
+}

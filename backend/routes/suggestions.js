@@ -58,11 +58,12 @@ router.post('/', authenticate, writeLimiter, async (req, res) => {
     const admins = await User.find({ role: { $in: ['admin', 'superadmin'] } }, '_id');
     const adminIds = admins.map(u => u._id);
     if (adminIds.length) {
-      await sendPushToUsers(adminIds, {
+      // Il suggerimento è già salvato: un errore di invio non deve farlo fallire
+      await sendPushToUsers(adminIds.filter(id => String(id) !== String(req.user.userId)), {
         title: 'Nuovo suggerimento ricevuto!',
-        body: `E stato inviato un nuovo suggerimento: ${name}`,
+        body: `È stato inviato un nuovo suggerimento: ${name}`,
         url: '/suggestions'
-      });
+      }).catch(err => console.error('[push] Errore invio notifica suggerimento:', err.message));
     }
 
     res.status(201).json({
@@ -139,13 +140,23 @@ router.put('/:id/approve', authenticate, writeLimiter, authorize('admin', 'super
     await restaurant.populate('createdBy', 'username email displayName');
 
     // Invia notifica push a tutti gli iscritti, come nella creazione admin di un nuovo luogo
-    sendPushToAll({
-      title: 'Nuovo luogo aggiunto!',
-      body: `Ora puoi recensire "${restaurant.name}"!`,
-      url: `/restaurants/${restaurant._id}`
-    }).catch(err => console.error('[push] Errore invio notifica approvazione:', err.message));
-
     await Suggestion.findByIdAndDelete(req.params.id);
+
+    // Chi ha proposto il luogo riceve un avviso dedicato, tutti gli altri quello generico
+    const url = `/restaurants/${restaurant._id}`;
+    const proposer = suggestion.suggestedBy;
+    await Promise.all([
+      String(proposer) === String(req.user.userId) ? null : sendPushToUsers([proposer], {
+        title: 'Suggerimento approvato!',
+        body: `"${restaurant.name}" ora è su How I Ate.`,
+        url
+      }),
+      sendPushToAll({
+        title: 'Nuovo luogo aggiunto!',
+        body: `Ora puoi recensire "${restaurant.name}"!`,
+        url
+      }, { exclude: [proposer, req.user.userId] })
+    ]).catch(err => console.error('[push] Errore invio notifica approvazione:', err.message));
 
     res.json({
       message: 'Suggestion approved and restaurant created',

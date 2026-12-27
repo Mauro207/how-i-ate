@@ -3,17 +3,7 @@ self.addEventListener('push', (event) => {
     title: 'How I Ate',
     body: 'Nuovo aggiornamento disponibile!',
     url: '/',
-    tag: 'how-i-ate',
     actions: []
-  };
-
-  const ua = self.navigator?.userAgent || '';
-  const isSafari = /Safari/i.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|FxiOS|Firefox/i.test(ua);
-
-  const formatTitle = (title) => {
-    if (!title) return 'How I Ate';
-    const cleaned = title.replace(/\s*-\s*HowIAte\s*$/i, '').trim();
-    return isSafari ? cleaned : `${cleaned} - HowIAte`;
   };
 
   if (event.data) {
@@ -28,8 +18,9 @@ self.addEventListener('push', (event) => {
       body: data.body,
       icon: '/icons/icon-192x192.png',
       badge: '/icons/icon-192x192.png',
-      tag: data.tag || 'how-i-ate',
-      renotify: false,
+      // Solo le notifiche con lo stesso tag si sostituiscono, le altre restano tutte visibili
+      tag: data.tag,
+      renotify: Boolean(data.tag),
       requireInteraction: Boolean(data.requireInteraction),
       data: { url: data.url || '/' }
   };
@@ -39,7 +30,11 @@ self.addEventListener('push', (event) => {
   }
 
   event.waitUntil(
-    self.registration.showNotification(formatTitle(data.title), notificationOptions)
+    Promise.all([
+      self.registration.showNotification(data.title || 'How I Ate', notificationOptions),
+      // Pallino sull'icona dell'app, dove supportato
+      self.navigator.setAppBadge?.().catch(() => undefined)
+    ])
   );
 });
 
@@ -49,15 +44,18 @@ self.addEventListener('notificationclick', (event) => {
   const targetUrl = new URL(targetPath, self.location.origin).href;
 
   event.waitUntil(
-    clients
-      .matchAll({ type: 'window', includeUncontrolled: true })
-      .then((clientList) => {
-        for (const client of clientList) {
-          const clientUrl = new URL(client.url);
-          if (clientUrl.href === targetUrl && 'focus' in client) return client.focus();
+    Promise.all([
+      self.navigator.clearAppBadge?.().catch(() => undefined),
+      clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (clientList) => {
+        // Se l'app è già aperta la si porta in primo piano sulla pagina giusta
+        const client = clientList.find((c) => new URL(c.url).origin === self.location.origin);
+        if (client) {
+          client.postMessage({ type: 'navigate', url: targetPath });
+          return client.focus();
         }
-        if (clients.openWindow) return clients.openWindow(targetUrl);
+        return clients.openWindow?.(targetUrl);
       })
+    ])
   );
 });
 

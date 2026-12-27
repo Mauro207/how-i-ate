@@ -8,10 +8,12 @@ import { InviteComponent } from '../invite/invite.component';
 import { RecentPlacesComponent } from '../recent-places/recent-places.component';
 import { readHomeCache, writeHomeCache } from '../../services/home-cache';
 
+import { NotificationPromptComponent } from '../notification-prompt/notification-prompt.component';
+
 @Component({
   selector: 'app-restaurants',
   standalone: true,
-  imports: [NavigationComponent, RankingWidgetComponent, InviteComponent, RecentPlacesComponent],
+  imports: [NavigationComponent, RankingWidgetComponent, InviteComponent, RecentPlacesComponent, NotificationPromptComponent],
   templateUrl: './restaurants.component.html',
   styleUrl: './restaurants.component.css'
 })
