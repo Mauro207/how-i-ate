@@ -1,0 +1,20 @@
+.steps { display: flex; flex-direction: column; gap: 0.5rem; }
+.info { display: flex; flex-direction: column; gap: 0.5rem; }
+.step-name { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; font-weight: 800; }
+.step-name span { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; flex-shrink: 0; font-size: 0.75rem; border-radius: 999px; color: #fff; background: #6750a4; }
+.box { display: block; padding: 0.625rem 0.75rem; font-size: 0.75rem; border-radius: 0.75rem; background: #fff; overflow-wrap: anywhere; user-select: all; }
+.message { max-height: 7rem; overflow-y: auto; white-space: pre-line; }
+.unlink { color: #b3261e; background: #fce8e6; }
+summary { cursor: pointer; font-size: 0.75rem; font-weight: 700; color: var(--md-primary); }
+details .box { margin-top: 0.5rem; }
+.done { padding: 0 0.5rem; font-size: 0.875rem; }
+.done ul { margin-top: 0.25rem; padding-left: 1.25rem; list-style: disc; font-style: italic; }
+
+/* Logo di Muse su fondo chiaro anche al buio, per non perdere contrasto */
+.muse .lead-shape { background: #eaf1ff; }
+.muse img { position: relative; width: 2.125rem; height: 2.125rem; }
+
+@media (prefers-color-scheme: dark) {
+  .box { background: #2b2930; }
+  .unlink { color: #f9dedc; background: #601410; }
+}

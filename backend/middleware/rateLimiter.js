@@ -50,6 +50,8 @@ const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 100, // Limit each IP to 100 requests per windowMs
   message: 'Too many requests from this IP, please try again later.',
+  // Gli assistenti di tutti gli utenti arrivano dagli stessi server: hanno limiti propri
+  skip: (req) => req.path.startsWith('/agent/'),
   keyGenerator: ipKeyGenerator,
   handler: jsonRateLimitHandler,
   standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
@@ -92,7 +94,22 @@ const perUserLimiter = (max, message) => rateLimit({
 const toTryLimiter = perUserLimiter(60, 'Troppe modifiche alla lista, riprova tra qualche minuto.');
 const placesLimiter = perUserLimiter(40, 'Troppe ricerche su Google Maps, riprova tra qualche minuto.');
 
+const agentLimiter = perUserLimiter(30, 'Troppe richieste dall\'assistente, riprova tra qualche minuto.');
+
+// Freno generale per chi prova chiavi a caso, largo perché l'IP è condiviso
+const agentIpLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 1000,
+  message: 'Troppe richieste, riprova tra qualche minuto.',
+  keyGenerator: ipKeyGenerator,
+  handler: jsonRateLimitHandler,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 module.exports = {
+  agentIpLimiter,
+  agentLimiter,
   toTryLimiter,
   placesLimiter,
   apiLimiter,

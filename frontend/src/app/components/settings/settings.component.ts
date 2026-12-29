@@ -5,13 +5,14 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { NavigationComponent } from '../navigation/navigation.component'; 
 import { NotificationService } from '../../services/notification.service';
+import { AssistantSettingsComponent } from '../assistant-settings/assistant-settings.component';
 import { ScrollingTitleComponent } from '../scrolling-title/scrolling-title.component';
 
 
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule, NavigationComponent, ScrollingTitleComponent],
+  imports: [CommonModule, FormsModule, NavigationComponent, ScrollingTitleComponent, AssistantSettingsComponent],
   templateUrl: './settings.component.html',
   styleUrls: ['./settings.component.css', './settings.controls.css']
 })

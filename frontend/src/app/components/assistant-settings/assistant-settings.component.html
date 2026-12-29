@@ -1,0 +1,54 @@
+<button type="button" class="row" (click)="open.set(!open())" [attr.aria-expanded]="open()">
+  <span class="lead muse"><span class="lead-shape shape-cookie"></span><img src="/assets/muse-logo.png" alt="" width="144" height="144" /></span>
+  <span class="row-text"><strong>Recensioni a voce</strong><small>{{ active() ? 'Assistente collegato' : 'Collega Muse' }}</small></span>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="chevron" [class.rotate-180]="open()"><path d="m6 9 6 6 6-6" /></svg>
+</button>
+
+<div class="panel" [class.open]="open()">
+  <div>
+    <div class="panel-body steps">
+      <p class="text-sm">Con Muse puoi dettare recensioni, chiedere i tuoi posti da provare e sentire i pareri su un luogo. Il collegamento si fa una volta sola, in due passaggi.</p>
+
+      <section class="info">
+        <p class="step-name"><span>1</span> Manda il messaggio a Muse</p>
+        <p class="text-sm">Copialo, apri Muse, incollalo nella chat e invia. Muse ti risponde con un <strong>link sicuro</strong>.</p>
+        <button type="button" class="primary md-button" (click)="copy('prompt')">{{ copied() === 'prompt' ? '✓ Copiato: incollalo in Muse' : 'Copia messaggio' }}</button>
+        <details>
+          <summary>Leggi il messaggio</summary>
+          <p class="box message">{{ prompt }}</p>
+        </details>
+      </section>
+
+      <section class="info">
+        <p class="step-name"><span>2</span> Incolla la chiave nel link</p>
+        <p class="text-sm">La chiave permette di pubblicare a tuo nome. Incollala <strong>nella pagina del link</strong>, non nella chat.</p>
+        @if (key()) {
+          <code class="box">{{ key() }}</code>
+          <button type="button" class="primary md-button" (click)="copy('key')">{{ copied() === 'key' ? '✓ Copiata: incollala nel link' : 'Copia chiave' }}</button>
+          <small>Si vede solo adesso. Se la perdi, creane un'altra.</small>
+        } @else {
+          @if (active()) {
+            <small>Hai già una chiave{{ lastUsedAt() ? ', usata l\'ultima volta il ' + (lastUsedAt() | date: 'd MMMM, HH:mm') : ', mai usata' }}. Ne serve una nuova solo per ricollegare Muse.</small>
+          }
+          <button type="button" class="primary md-button" [disabled]="busy()" (click)="createKey()">{{ active() ? 'Crea una nuova chiave' : 'Crea chiave' }}</button>
+        }
+      </section>
+
+      <div class="done">
+        <p>Poi ti basta chiedere a Muse, per esempio:</p>
+        <ul>
+          <li>"Quali posti devo provare?"</li>
+          <li>"Com'è Da Michele?"</li>
+          <li>"Recensisci Da Michele: servizio 8, prezzo 7, menu 9, pizza ottima"</li>
+        </ul>
+      </div>
+
+      @if (error()) {
+        <p class="note bad" role="alert">{{ error() }}</p>
+      }
+      @if (active()) {
+        <button type="button" class="secondary md-button unlink" [disabled]="busy()" (click)="revoke()">Scollega l'assistente</button>
+      }
+    </div>
+  </div>
+</div>

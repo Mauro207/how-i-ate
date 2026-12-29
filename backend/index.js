@@ -103,6 +103,8 @@ const reviewRoutes = require('./routes/reviews');
 const suggestionRoutes = require('./routes/suggestions');
 const notificationRoutes = require('./routes/notifications');
 const toTryRoutes = require('./routes/toTry');
+const agentRoutes = require('./routes/agent');
+const assistantKeyRoutes = require('./routes/assistantKey');
 const telegramRoutes = process.env.TELEGRAM_BOT_TOKEN ? require('./routes/telegram') : null;
 
 // Routes
@@ -124,6 +126,8 @@ app.use('/api/reviews', reviewRoutes);
 app.use('/api/suggestions', suggestionRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/to-try', toTryRoutes);
+app.use('/api/agent', agentRoutes);
+app.use('/api/assistant-key', assistantKeyRoutes);
 
 if (telegramRoutes) {
   app.use('/api/telegram', telegramRoutes);

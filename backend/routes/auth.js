@@ -5,6 +5,7 @@ const { findInviter, notifyRegistration, getInvitation, dismissPrompt, previewIn
 const mongoose = require('mongoose');
 const User = require('../models/User');
 const ToTry = require('../models/ToTry');
+const ApiKey = require('../models/ApiKey');
 const Review = require('../models/Review');
 const Suggestion = require('../models/Suggestion');
 const Restaurant = require('../models/Restaurant');
@@ -632,6 +633,7 @@ router.delete('/users/:id', writeLimiter, authenticate, authorize('superadmin'),
     }
 
     await ToTry.deleteMany({ user: id });
+    await ApiKey.deleteMany({ user: id });
     await User.findByIdAndDelete(id);
 
     return res.json({

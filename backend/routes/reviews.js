@@ -753,3 +753,4 @@ router.delete('/:id', writeLimiter, authenticate, async (req, res) => {
 });
 
 module.exports = router;
+module.exports.notifyNewReview = notifyNewReview;
