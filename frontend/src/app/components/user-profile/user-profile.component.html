@@ -66,6 +66,38 @@
           <app-invite></app-invite>
         }
       </nav>
+
+      @if (toTry().length) {
+        <section class="mt-5 enter" style="--i: 4" aria-labelledby="to-try-title">
+          <h2 id="to-try-title" class="to-try-title">Posti che vuole provare <span class="count">{{ toTry().length }}</span></h2>
+          <ul class="group">
+            @for (item of toTry(); track item._id; let i = $index) {
+              <li class="segment enter" [style.--i]="4 + (i < 6 ? i : 6)">
+                <ng-template #text>
+                  <span class="lead">
+                    <span class="absolute inset-0 shape-flower bg-[#eaddff]"></span>
+                    <app-cuisine-icon class="relative w-6 h-6 text-[#21005d]" [cuisine]="item.cuisine" />
+                  </span>
+                  <span class="flex-1 min-w-0">
+                    <app-scrolling-title class="font-bold" [text]="item.name" />
+                    <app-scrolling-title class="text-sm place-sub" [text]="item.address || (item.restaurantId ? 'Posizione non disponibile' : 'Non ancora su How I Ate')" />
+                  </span>
+                </ng-template>
+                @if (item.restaurantId) {
+                  <a class="place" [routerLink]="['/restaurants', item.restaurantId]">
+                    <ng-container *ngTemplateOutlet="text" />
+                    <svg class="w-5 h-5 shrink-0 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+                  </a>
+                } @else {
+                  <div class="place">
+                    <ng-container *ngTemplateOutlet="text" />
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
     }
   </main>
 </div>

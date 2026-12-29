@@ -1,8 +1,11 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { NgTemplateOutlet } from '@angular/common';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AuthService, UserProfile } from '../../services/auth.service';
 import { RestaurantService } from '../../services/restaurant.service';
+import { SharedToTry, ToTryService } from '../../services/to-try.service';
+import { CuisineIconComponent } from '../cuisine-icon/cuisine-icon.component';
 import { NavigationComponent } from '../navigation/navigation.component';
 import { InviteComponent } from '../invite/invite.component';
 import { ScrollingTitleComponent } from '../scrolling-title/scrolling-title.component';
@@ -10,9 +13,9 @@ import { ScrollingTitleComponent } from '../scrolling-title/scrolling-title.comp
 @Component({
   selector: 'app-user-profile',
   standalone: true,
-  imports: [NavigationComponent, InviteComponent, ScrollingTitleComponent],
+  imports: [NgTemplateOutlet, RouterLink, CuisineIconComponent, NavigationComponent, InviteComponent, ScrollingTitleComponent],
   templateUrl: './user-profile.component.html',
-  styleUrl: './user-profile.component.css',
+  styleUrls: ['../../styles/m3-page.css', './user-profile.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class UserProfileComponent implements OnInit, OnDestroy {
@@ -20,6 +23,7 @@ export class UserProfileComponent implements OnInit, OnDestroy {
   error = signal('');
   userId = signal('');
   fallbackUsername = signal('');
+  toTry = signal<SharedToTry[]>([]);
 
   displayName = computed(() => {
     const user = this.profile()?.user;
@@ -35,6 +39,7 @@ export class UserProfileComponent implements OnInit, OnDestroy {
 
   private readonly authService = inject(AuthService);
   private readonly restaurantService = inject(RestaurantService);
+  private readonly toTryService = inject(ToTryService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private routeSubscription?: Subscription;
@@ -52,6 +57,7 @@ export class UserProfileComponent implements OnInit, OnDestroy {
       this.userId.set(userId);
       this.fallbackUsername.set(username);
       this.loadProfile(userId);
+      this.loadToTry(userId);
     });
   }
 
@@ -75,6 +81,20 @@ export class UserProfileComponent implements OnInit, OnDestroy {
 
         this.error.set('Errore nel caricamento del profilo');
       }
+    });
+  }
+
+  /** La propria lista ha la sua pagina: qui si vede solo quella degli altri */
+  private loadToTry(userId: string): void {
+    this.toTry.set([]);
+    if (this.isOwnProfile()) return;
+
+    this.toTryService.ofUser(userId).subscribe({
+      next: items => {
+        // Nel frattempo si può essere passati a un altro profilo
+        if (userId === this.userId()) this.toTry.set(items);
+      },
+      error: () => undefined
     });
   }
 

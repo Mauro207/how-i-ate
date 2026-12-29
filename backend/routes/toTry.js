@@ -80,6 +80,29 @@ router.get('/', async (req, res) => {
   }
 });
 
+// Cosa vuole provare un altro utente: sola lettura, senza le voci già spuntate
+router.get('/user/:id', async (req, res) => {
+  try {
+    if (!isId(req.params.id)) return res.status(400).json({ message: 'ID utente non valido' });
+
+    const items = await ToTry.find({ user: req.params.id, done: false })
+      .sort({ createdAt: -1 })
+      .populate('restaurant', PLACE_FIELDS);
+
+    res.json({
+      items: items.map((item) => ({
+        _id: item._id,
+        restaurantId: item.restaurant?._id ?? null,
+        name: item.restaurant?.name ?? item.name,
+        address: item.restaurant?.address ?? item.address ?? '',
+        cuisine: item.restaurant?.cuisine ?? ''
+      }))
+    });
+  } catch (error) {
+    fail(res, error, 'Errore nel caricamento della lista');
+  }
+});
+
 // Aggiunge un luogo esistente (restaurantId) o un nome: non crea mai luoghi
 router.post('/', toTryLimiter, async (req, res) => {
   try {

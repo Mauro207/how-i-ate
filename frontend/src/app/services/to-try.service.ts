@@ -20,6 +20,9 @@ export interface ToTryItem {
   createdAt: string;
 }
 
+/** Voce della lista di un altro utente */
+export type SharedToTry = Pick<ToTryItem, '_id' | 'restaurantId' | 'name' | 'address' | 'cuisine'>;
+
 export type NewToTry = { restaurantId: string } | { name: string; address?: string; googleMapsUrl?: string };
 
 interface ItemResponse {
@@ -53,6 +56,10 @@ export class ToTryService {
       map((response) => response.items),
       tap((items) => this.list.set(items))
     );
+  }
+
+  ofUser(userId: string): Observable<SharedToTry[]> {
+    return this.http.get<{ items: SharedToTry[] }>(`${this.url}/user/${userId}`).pipe(map((response) => response.items));
   }
 
   add(data: NewToTry): Observable<ItemResponse> {
