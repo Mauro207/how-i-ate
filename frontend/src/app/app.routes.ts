@@ -16,6 +16,7 @@ export const routes: Routes = [
   { path: 'restaurants/suggest', loadComponent: () => import('./components/suggest-place/suggest-place.component').then((m) => m.SuggestPlaceComponent), canActivate: [authGuard] },
   { path: 'restaurants/:id', loadComponent: () => import('./components/restaurant-detail/restaurant-detail.component').then((m) => m.RestaurantDetailComponent), canActivate: [authGuard] },
   { path: 'rankings', loadComponent: () => import('./components/rankings/rankings.component').then((m) => m.RankingsComponent), canActivate: [authGuard] },
+  { path: 'to-try', loadComponent: () => import('./components/to-try/to-try.component').then((m) => m.ToTryComponent), canActivate: [authGuard] },
   { path: 'search', loadComponent: () => import('./components/search/search.component').then((m) => m.SearchComponent), canActivate: [authGuard] },
   { path: 'settings', loadComponent: () => import('./components/settings/settings.component').then((m) => m.SettingsComponent), canActivate: [authGuard] },
   { path: 'updates', loadComponent: () => import('./components/updates/updates.component').then((m) => m.UpdatesComponent), canActivate: [authGuard] },

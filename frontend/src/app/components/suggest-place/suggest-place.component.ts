@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { RestaurantService } from '../../services/restaurant.service';
 import { formatRating } from '../../utils/rating.utils';
+import { fromToTry } from '../to-try/from-to-try';
 import { NavigationComponent } from '../navigation/navigation.component';
 import { PlaceDetailsComponent } from '../place-form/place-details.component';
 import { PlaceNameStepComponent } from '../place-form/place-name-step.component';
@@ -27,6 +28,11 @@ export class SuggestPlaceComponent {
   success = signal(false);
 
   step = signal(0);
+  readonly origin = fromToTry((item) => {
+    this.name.set(item.name);
+    this.address.set(item.address);
+    this.googleMapsUrl.set(item.googleMapsUrl);
+  });
   readonly steps = ['Nome', 'Dettagli', 'Voti', 'Commento'];
   readonly RATING_VALUES = Array.from({ length: 10 }, (_, index) => index + 1);
   readonly formatRating = formatRating;
@@ -98,9 +104,11 @@ export class SuggestPlaceComponent {
     };
 
     this.restaurantService.createSuggestion(data).subscribe({
-      next: () => {
-        this.loading.set(false);
-        this.success.set(true);
+      next: ({ suggestion }) => {
+        this.origin.link({ suggestionId: suggestion._id }, () => {
+          this.loading.set(false);
+          this.success.set(true);
+        });
       },
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);

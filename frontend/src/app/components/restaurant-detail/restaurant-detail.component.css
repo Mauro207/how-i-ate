@@ -53,6 +53,18 @@
   box-shadow: 0 8px 24px rgba(69, 39, 160, 0.4);
 }
 
+/* Segnalibro "Da provare": tonale, pieno quando il luogo è in lista */
+.to-try { display: flex; align-items: center; justify-content: center; gap: 0.625rem; width: 100%; min-height: 3.5rem; padding: 0 1.5rem; font-weight: 800; color: #21005d; background: #eaddff; }
+.to-try.saved { color: #fff; background: #6750a4; border-radius: 1.125rem; }
+.to-try.saved svg { animation: bookmark 0.5s var(--md-spring); }
+.to-try:disabled { opacity: 0.6; }
+.to-try:focus-visible { outline: 3px solid var(--md-primary); outline-offset: 2px; }
+@keyframes bookmark { from { scale: 0.4; rotate: -20deg; } }
+
+@media (min-width: 640px) {
+  .to-try { display: inline-flex; width: auto; }
+}
+
 /* Dettaglio voti: a richiesta su mobile, sempre visibile da tablet in su */
 .ratings {
   display: grid;
@@ -80,6 +92,8 @@
   .surface { background: #2b2930; }
   .gemini { color: #eaddff; background: linear-gradient(110deg, #3f2f6b, #5a2d45); }
   .score { color: #eaddff; }
+  .to-try { color: #eaddff; background: #4f378b; }
+  .to-try.saved { color: #21005d; background: #d0bcff; }
   .score-shape { background: #2b2930; }
 }
 
@@ -95,5 +109,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ratings { transition: none; }
-  .enter, .score, .fab, .rating-tile span span { animation: none; }
+  .enter, .score, .fab, .rating-tile span span, .to-try.saved svg { animation: none; }
 }

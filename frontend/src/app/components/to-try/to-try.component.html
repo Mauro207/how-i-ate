@@ -1,0 +1,138 @@
+<div class="min-h-screen bg-gradient-to-b from-[#f3eeff] to-[#faf5ff] dark:from-[#1e1a2b] dark:to-[#1C1B1F]">
+  <app-navigation></app-navigation>
+
+  <main class="max-w-2xl px-3 pt-4 mx-auto pb-28 sm:px-6">
+    <h1 class="px-1 mb-4 text-[1.75rem] leading-tight font-extrabold tracking-tight text-gray-900 dark:text-white">Da provare</h1>
+
+    @if (!adding()) {
+      <button type="button" class="add md-button" (click)="openForm()">
+        <svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        Aggiungi un posto
+      </button>
+    } @else {
+      <form class="composer" animate.leave="composer-leave" (submit)="$event.preventDefault(); requestAdd()">
+        <app-place-name-step
+          [(name)]="name"
+          [(address)]="address"
+          [(googleMapsUrl)]="googleMapsUrl"
+          [disabled]="saving()"
+          [pickExisting]="true"
+          (picked)="addExisting($event)"
+          (advance)="addTyped()"
+        />
+        <div class="flex gap-2 mt-2">
+          <button type="button" class="h-14 px-5 font-extrabold md-button tonal" (click)="adding.set(false)">Annulla</button>
+          <button type="submit" class="submit md-button" [disabled]="saving() || !name().trim()">
+            {{ saving() ? 'Aggiungo...' : 'Aggiungi alla lista' }}
+          </button>
+        </div>
+      </form>
+    }
+
+    @if (note()) {
+      <p class="note ok" role="status">{{ note() }}</p>
+    }
+    @if (error()) {
+      <p class="note bad" role="alert">{{ error() }}</p>
+    }
+
+    @if (loading()) {
+      <div class="group animate-pulse" role="status" aria-label="Caricamento della lista">
+        @for (i of [1, 2, 3]; track i) {
+          <div class="h-20 segment"></div>
+        }
+      </div>
+    } @else if (loadFailed()) {
+      <button type="button" class="h-12 px-5 text-sm font-bold md-button tonal" (click)="load()">Riprova</button>
+    } @else if (isEmpty()) {
+      <div class="empty enter">
+        <img src="/assets/review/place-3d.webp" alt="" width="320" height="320" />
+        <p>La lista è vuota. Segna qui i posti che vuoi provare.</p>
+      </div>
+    } @else {
+      @for (group of groups(); track group.title) {
+        <section class="mb-5">
+          <h2 class="section-title">{{ group.title }} <span class="count">{{ group.items.length }}</span></h2>
+          <ul class="group">
+            @for (item of group.items; track item._id; let i = $index) {
+              <li class="segment" animate.enter="item-enter" animate.leave="item-leave" [style.--i]="i < 8 ? i : 0">
+                <div class="row">
+                  <button type="button" role="checkbox" class="check" [attr.aria-checked]="item.done" [attr.aria-label]="'Provato: ' + item.name" (click)="toggle(item)">
+                    <span class="box">
+                      <span class="fill shape-cookie"></span>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 12.5 4 4 8-9" pathLength="1" /></svg>
+                    </span>
+                  </button>
+
+                  <ng-template #text>
+                    <app-scrolling-title class="name" [text]="item.name" />
+                    <span class="flex items-center gap-1.5 text-sm sub">
+                      @if (item.cuisine) {
+                        <app-cuisine-icon class="w-4 h-4 shrink-0" [cuisine]="item.cuisine" />
+                      }
+                      <app-scrolling-title class="min-w-0" [text]="item.address || (item.restaurantId ? 'Posizione non disponibile' : 'Non ancora su How I Ate')" />
+                    </span>
+                  </ng-template>
+
+                  @if (item.restaurantId) {
+                    <a class="body" [class.done]="item.done" [routerLink]="['/restaurants', item.restaurantId]">
+                      <ng-container *ngTemplateOutlet="text" />
+                    </a>
+                  } @else {
+                    <div class="body" [class.done]="item.done">
+                      <ng-container *ngTemplateOutlet="text" />
+                    </div>
+                  }
+
+                  @if (item.googleMapsUrl && !item.done) {
+                    <a class="icon md-button" [href]="item.googleMapsUrl" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Apri ' + item.name + ' in Google Maps'">
+                      <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-4.5 7-11a7 7 0 0 0-14 0c0 6.5 7 11 7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>
+                    </a>
+                  }
+                  <button type="button" class="icon md-button" (click)="remove(item)" [attr.aria-label]="'Rimuovi ' + item.name + ' dalla lista'">
+                    <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                  </button>
+                </div>
+
+                <!-- Compare con la spunta: recensione, creazione o suggerimento -->
+                <div class="actions" [class.open]="item.done">
+                  <div>
+                    <div class="actions-inner">
+                      @if (item.restaurantId) {
+                        @if (item.reviewed) {
+                          <a class="chip md-button tonal" [routerLink]="['/restaurants', item.restaurantId]">✓ Recensito</a>
+                        } @else {
+                          <button type="button" class="chip primary md-button" (click)="reviewing.set(item)">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4L16.5 3.5Z" /></svg>
+                            Scrivi una recensione
+                          </button>
+                        }
+                      } @else if (item.suggestionPending) {
+                        <span class="chip tonal">Suggerimento in attesa di approvazione</span>
+                      } @else {
+                        <a class="chip primary md-button" [routerLink]="canCreate() ? '/restaurants/create' : '/restaurants/suggest'" [queryParams]="{ toTry: item._id }">
+                          {{ canCreate() ? '+ Crea il luogo' : '+ Suggerisci il luogo' }}
+                        </a>
+                      }
+                    </div>
+                  </div>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+
+    @defer (when reviewing(); prefetch on idle) {
+      @if (reviewing(); as item) {
+        <app-review-flow
+          [restaurantId]="item.restaurantId!"
+          [restaurantName]="item.name"
+          (saved)="onReviewed()"
+          (closed)="reviewing.set(null)"
+        />
+      }
+    }
+  </main>
+</div>

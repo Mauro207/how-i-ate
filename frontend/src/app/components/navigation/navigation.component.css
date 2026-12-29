@@ -22,3 +22,13 @@ button {
       transform: translateY(0);
     }
   }
+
+@media (min-width: 1024px) {
+  nav .top-nav__item { white-space: nowrap; }
+}
+
+/* Desktop stretti: le cinque voci della barra in alto più compatte */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  nav .top-nav { gap: 0; }
+  nav .top-nav__indicator { gap: 0.375rem; padding: 0 0.625rem; }
+}

@@ -78,7 +78,23 @@ const writeLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+// Limiti separati per utente: la lista si usa a colpetti, i suggerimenti Maps hanno un costo
+const perUserLimiter = (max, message) => rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max,
+  message,
+  keyGenerator: (req, res) => req.user?.userId?.toString() || ipKeyGenerator(req, res),
+  handler: jsonRateLimitHandler,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const toTryLimiter = perUserLimiter(60, 'Troppe modifiche alla lista, riprova tra qualche minuto.');
+const placesLimiter = perUserLimiter(40, 'Troppe ricerche su Google Maps, riprova tra qualche minuto.');
+
 module.exports = {
+  toTryLimiter,
+  placesLimiter,
   apiLimiter,
   authLimiter,
   writeLimiter

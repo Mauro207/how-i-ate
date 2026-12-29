@@ -1,10 +1,12 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Observable } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RestaurantService, Restaurant, Review } from '../../services/restaurant.service';
 import { AuthService } from '../../services/auth.service';
 import { NavigationComponent } from '../navigation/navigation.component';
 import { CuisineIconComponent } from '../cuisine-icon/cuisine-icon.component';
 import { ReviewFlowComponent } from '../review-flow/review-flow.component';
+import { ToTryService } from '../../services/to-try.service';
 import { formatRating } from '../../utils/rating.utils';
 
 @Component({
@@ -49,6 +51,12 @@ export class RestaurantDetailComponent implements OnInit {
   deletingReviewId = signal<string | null>(null);
   deletingRestaurant = signal(false);
 
+  private readonly toTry = inject(ToTryService);
+  readonly toTryEntry = computed(() => this.toTry.items()?.find((item) => item.restaurantId === this.restaurant()?._id) ?? null);
+  readonly toTryReady = computed(() => this.toTry.items() !== null);
+  readonly toTrySaving = signal(false);
+  readonly toTryError = signal('');
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -67,7 +75,25 @@ export class RestaurantDetailComponent implements OnInit {
       }
       this.loadRestaurant(id);
       this.loadReviews(id);
+      this.toTry.load().subscribe({ error: () => undefined });
     }
+  }
+
+  toggleToTry(): void {
+    const place = this.restaurant();
+    if (!place || this.toTrySaving()) return;
+
+    const entry = this.toTryEntry();
+    const request: Observable<unknown> = entry ? this.toTry.remove(entry._id) : this.toTry.add({ restaurantId: place._id });
+    this.toTrySaving.set(true);
+    this.toTryError.set('');
+    request.subscribe({
+      next: () => this.toTrySaving.set(false),
+      error: (err) => {
+        this.toTrySaving.set(false);
+        this.toTryError.set(err.error?.message || 'Lista non aggiornata, riprova.');
+      }
+    });
   }
 
   reloadRestaurant(): void {

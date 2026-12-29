@@ -3,6 +3,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RestaurantService } from '../../services/restaurant.service';
 import { AuthService } from '../../services/auth.service';
 import { SuggestionsBadgeService } from '../../services/suggestions-badge.service';
+import { fromToTry } from '../to-try/from-to-try';
 import { NavigationComponent } from '../navigation/navigation.component';
 import { PlaceDetailsComponent } from '../place-form/place-details.component';
 import { PlaceNameStepComponent } from '../place-form/place-name-step.component';
@@ -33,6 +34,11 @@ export class RestaurantCreateComponent implements OnInit {
   started = signal(false);
   coverFailed = signal(false);
   readonly steps = ['Nome', 'Dettagli', 'Link'];
+  readonly origin = fromToTry((item) => {
+    this.name.set(item.name);
+    this.address.set(item.address);
+    this.googleMapsUrl.set(item.googleMapsUrl);
+  });
 
   constructor(
     private route: ActivatedRoute,
@@ -142,7 +148,8 @@ export class RestaurantCreateComponent implements OnInit {
 
     this.restaurantService.createRestaurant(data).subscribe({
       next: (response) => {
-        this.router.navigate(['/restaurants', response.restaurant._id]);
+        const id = response.restaurant._id;
+        this.origin.link({ restaurantId: id }, () => this.router.navigate(['/restaurants', id]));
       },
       error: (err) => {
         this.loading.set(false);
@@ -165,6 +172,7 @@ export class RestaurantCreateComponent implements OnInit {
 
   getCancelRoute(): string[] {
     const restaurantId = this.editingRestaurantId();
+    if (this.origin.id) return ['/to-try'];
     return this.isEditMode() && restaurantId ? ['/restaurants', restaurantId] : ['/restaurants'];
   }
 

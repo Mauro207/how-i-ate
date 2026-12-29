@@ -4,6 +4,7 @@ const crypto = require('node:crypto');
 const { findInviter, notifyRegistration, getInvitation, dismissPrompt, previewInvitation } = require('../services/invitations');
 const mongoose = require('mongoose');
 const User = require('../models/User');
+const ToTry = require('../models/ToTry');
 const Review = require('../models/Review');
 const Suggestion = require('../models/Suggestion');
 const Restaurant = require('../models/Restaurant');
@@ -630,6 +631,7 @@ router.delete('/users/:id', writeLimiter, authenticate, authorize('superadmin'),
       return res.status(403).json({ message: 'Non è possibile eliminare un account superadmin' });
     }
 
+    await ToTry.deleteMany({ user: id });
     await User.findByIdAndDelete(id);
 
     return res.json({

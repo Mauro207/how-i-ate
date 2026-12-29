@@ -4,6 +4,7 @@ const Suggestion = require('../models/Suggestion');
 const Restaurant = require('../models/Restaurant');
 const User = require('../models/User');
 const Review = require('../models/Review');
+const ToTry = require('../models/ToTry');
 const { authenticate, authorize } = require('../middleware/auth');
 const { writeLimiter } = require('../middleware/rateLimiter');
 const { sendPushToAll, sendPushToUsers } = require('../services/pushNotifications');
@@ -139,6 +140,12 @@ router.put('/:id/approve', authenticate, writeLimiter, authorize('admin', 'super
     );
     await restaurant.populate('createdBy', 'username email displayName');
 
+    // Chi aveva il luogo in lista lo ritrova collegato; un errore qui non annulla l'approvazione
+    await ToTry.updateMany(
+      { suggestion: suggestion._id },
+      { $set: { restaurant: restaurant._id }, $unset: { suggestion: 1 } }
+    ).catch(err => console.error('[to-try] Errore collegamento dopo approvazione:', err.message));
+
     // Invia notifica push a tutti gli iscritti, come nella creazione admin di un nuovo luogo
     await Suggestion.findByIdAndDelete(req.params.id);
 
@@ -189,6 +196,8 @@ router.delete('/:id', authenticate, writeLimiter, authorize('admin', 'superadmin
     if (!deleted) {
       return res.status(404).json({ message: 'Suggestion not found' });
     }
+
+    await ToTry.updateMany({ suggestion: req.params.id }, { $unset: { suggestion: 1 } });
 
     res.json({ message: 'Suggestion and review rejected' });
   } catch (error) {

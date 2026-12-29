@@ -106,6 +106,20 @@
           </section>
         }
 
+        <section class="mt-2 enter" style="--i: 2">
+          @if (toTryEntry()?.done) {
+            <a class="to-try md-button saved" routerLink="/to-try">✓ Provato · è nella tua lista</a>
+          } @else {
+            <button type="button" class="to-try md-button" [class.saved]="toTryEntry()" [attr.aria-pressed]="!!toTryEntry()" [disabled]="!toTryReady() || toTrySaving()" (click)="toggleToTry()">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" [attr.fill]="toTryEntry() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.5L5 21V4.5a1 1 0 0 1 1-1z" /></svg>
+              {{ toTryEntry() ? 'Nei posti da provare' : 'Aggiungi ai posti da provare' }}
+            </button>
+          }
+          @if (toTryError()) {
+            <p class="mt-2 text-sm text-red-700 dark:text-red-300" role="alert">{{ toTryError() }}</p>
+          }
+        </section>
+
         @if (reviews().length >= 3) {
           <section class="mt-2 enter" style="--i: 2">
             <button

@@ -32,13 +32,23 @@
       <ul>
         @for (place of similar(); track place._id) {
           <li>
-            <a class="result" [routerLink]="['/restaurants', place._id]">
+            <ng-template #info>
               <span class="flex-1 min-w-0">
                 <strong>{{ place.name }}</strong>
                 <small>{{ place.cuisine }}{{ place.cuisine && place.address ? ' · ' : '' }}{{ place.address }}</small>
               </span>
-              <span aria-hidden="true">›</span>
-            </a>
+            </ng-template>
+            @if (pickExisting()) {
+              <button type="button" class="result" (click)="picked.emit(place)">
+                <ng-container *ngTemplateOutlet="info" />
+                <span aria-hidden="true">+</span>
+              </button>
+            } @else {
+              <a class="result" [routerLink]="['/restaurants', place._id]">
+                <ng-container *ngTemplateOutlet="info" />
+                <span aria-hidden="true">›</span>
+              </a>
+            }
           </li>
         }
       </ul>

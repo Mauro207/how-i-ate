@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, model, output, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { GooglePlaceSuggestion, RestaurantSearchResult, RestaurantService } from '../../services/restaurant.service';
 
@@ -6,7 +7,7 @@ import { GooglePlaceSuggestion, RestaurantSearchResult, RestaurantService } from
 @Component({
   selector: 'app-place-name-step',
   standalone: true,
-  imports: [RouterLink],
+  imports: [NgTemplateOutlet, RouterLink],
   templateUrl: './place-name-step.component.html',
   styleUrls: ['../../styles/m3-form.css', './place-name-step.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -18,6 +19,9 @@ export class PlaceNameStepComponent {
   readonly disabled = input(false);
   /** In modifica il luogo esiste già: niente controlli */
   readonly lookup = input(true);
+  /** Il luogo già presente si sceglie, invece di aprirne la scheda */
+  readonly pickExisting = input(false);
+  readonly picked = output<RestaurantSearchResult>();
   /** Si può passare al passaggio successivo */
   readonly advance = output<void>();
 

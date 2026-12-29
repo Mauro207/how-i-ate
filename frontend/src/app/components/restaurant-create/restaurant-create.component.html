@@ -22,7 +22,7 @@
           <span class="art" aria-hidden="true"><span class="shape-clover"></span><img src="/assets/review/place-3d.webp" alt="" width="320" height="320" /></span>
           <h2>Il luogo</h2>
         </div>
-        <app-place-name-step #nameStep [(name)]="name" [(address)]="address" [(googleMapsUrl)]="googleMapsUrl" [disabled]="loading()" [lookup]="!isEditMode()" (advance)="goTo(1)" />
+        <app-place-name-step #nameStep [(name)]="name" [(address)]="address" [(googleMapsUrl)]="googleMapsUrl" [disabled]="loading()" [pickExisting]="!!origin.id" (picked)="origin.pick($event)" [lookup]="!isEditMode()" (advance)="goTo(1)" />
       </section>
 
       <section class="step" [hidden]="step() !== 1">
@@ -60,8 +60,8 @@
         </div>
       </section>
 
-      @if (error()) {
-        <p class="error" role="alert">{{ error() }}</p>
+      @if (error() || origin.error()) {
+        <p class="error" role="alert">{{ error() || origin.error() }}</p>
       }
 
       <div class="actions">

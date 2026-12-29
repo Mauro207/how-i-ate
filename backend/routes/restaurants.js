@@ -1,8 +1,9 @@
 const express = require('express');
 const Restaurant = require('../models/Restaurant');
 const Review = require('../models/Review');
+const ToTry = require('../models/ToTry');
 const { authenticate, authorize } = require('../middleware/auth');
-const { writeLimiter } = require('../middleware/rateLimiter');
+const { writeLimiter, placesLimiter } = require('../middleware/rateLimiter');
 const { sendPushToAll } = require('../services/pushNotifications');
 const { generateContent: generateGeminiContent } = require('../services/gemini');
 
@@ -124,8 +125,8 @@ router.get('/search', authenticate, async (req, res) => {
   }
 });
 
-// Google Places autocomplete (admin/superadmin only)
-router.get('/places/autocomplete', authenticate, authorize('admin', 'superadmin'), async (req, res) => {
+// Google Places autocomplete (tutti gli utenti: serve a suggerimenti e lista "Da provare")
+router.get('/places/autocomplete', authenticate, placesLimiter, async (req, res) => {
   try {
     const placesApiKey = process.env.GOOGLE_PLACES_API;
     if (!placesApiKey) {
@@ -181,8 +182,8 @@ router.get('/places/autocomplete', authenticate, authorize('admin', 'superadmin'
   }
 });
 
-// Google Places details (admin/superadmin only)
-router.get('/places/details', authenticate, authorize('admin', 'superadmin'), async (req, res) => {
+// Google Places details (tutti gli utenti: serve a suggerimenti e lista "Da provare")
+router.get('/places/details', authenticate, placesLimiter, async (req, res) => {
   try {
     const placesApiKey = process.env.GOOGLE_PLACES_API;
     if (!placesApiKey) {
@@ -767,6 +768,9 @@ router.delete('/:id', writeLimiter, authenticate, async (req, res) => {
     const Review = require('../models/Review');
     await Review.deleteMany({ restaurant: req.params.id });
     
+    // Nelle liste "Da provare" la voce resta, senza più il collegamento
+    await ToTry.updateMany({ restaurant: req.params.id }, { $unset: { restaurant: 1 } });
+
     // Delete the restaurant
     await Restaurant.findByIdAndDelete(req.params.id);
     

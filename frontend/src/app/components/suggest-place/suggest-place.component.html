@@ -10,7 +10,7 @@
         </span>
         <h1 class="text-2xl font-extrabold">Suggerimento inviato con successo!</h1>
         <p class="text-sm">Il tuo suggerimento è stato ricevuto e sarà revisionato dagli amministratori.</p>
-        <a routerLink="/restaurants" class="flex items-center h-14 px-8 font-bold text-white md-button bg-[#6750a4]">Torna alla home</a>
+        <a [routerLink]="origin.id ? '/to-try' : '/restaurants'" class="flex items-center h-14 px-8 font-bold text-white md-button bg-[#6750a4]">{{ origin.id ? 'Torna alla lista' : 'Torna alla home' }}</a>
       </div>
     } @else {
       <h1 class="px-1 mb-4 text-[1.75rem] leading-tight font-extrabold tracking-tight text-gray-900 dark:text-white">Suggerisci un luogo</h1>
@@ -23,7 +23,7 @@
             <span class="art" aria-hidden="true"><span class="shape-clover"></span><img src="/assets/review/place-3d.webp" alt="" width="320" height="320" /></span>
             <h2>Il luogo</h2>
           </div>
-          <app-place-name-step #nameStep [(name)]="name" [(address)]="address" [(googleMapsUrl)]="googleMapsUrl" [disabled]="loading()" (advance)="goTo(1)" />
+          <app-place-name-step #nameStep [(name)]="name" [(address)]="address" [(googleMapsUrl)]="googleMapsUrl" [disabled]="loading()" [pickExisting]="!!origin.id" (picked)="origin.pick($event)" (advance)="goTo(1)" />
         </section>
 
         <section class="step" [hidden]="step() !== 1">
@@ -74,13 +74,13 @@
           </div>
         </section>
 
-        @if (error()) {
-          <p class="error" role="alert">{{ error() }}</p>
+        @if (error() || origin.error()) {
+          <p class="error" role="alert">{{ error() || origin.error() }}</p>
         }
 
         <div class="actions">
           @if (step() === 0) {
-            <a class="back md-button tonal" routerLink="/restaurants">Annulla</a>
+            <a class="back md-button tonal" [routerLink]="origin.id ? '/to-try' : '/restaurants'">Annulla</a>
           } @else {
             <button type="button" class="back md-button tonal" (click)="goTo(step() - 1)" [disabled]="loading()">Indietro</button>
           }
