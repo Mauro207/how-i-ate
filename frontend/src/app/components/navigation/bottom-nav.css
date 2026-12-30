@@ -1,7 +1,13 @@
 /* Barra di navigazione M3 Expressive: sospesa, con indicatore a pillola */
-.mobile-bottom-nav { position: fixed; z-index: 30; left: 0.75rem; right: 0.75rem; bottom: var(--mobile-nav-offset); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 32rem; height: 4.5rem; margin-inline: auto; padding: 0 0.375rem; background: #fff; border-radius: 2.25rem; box-shadow: 0 8px 28px rgba(69, 39, 160, 0.2); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: translate 0.25s 0.12s, opacity 0.2s 0.12s; }
+.mobile-bottom-nav { position: fixed; z-index: 30; left: 0; right: 0; bottom: var(--mobile-nav-offset); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: min(100% - 1.5rem, 32rem); height: 4.5rem; margin-inline: auto; padding: 0 0.375rem; background: #fff; border-radius: 2.25rem; box-shadow: 0 8px 28px rgba(69, 39, 160, 0.2); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: translate 0.25s 0.12s, opacity 0.2s 0.12s, width 0.3s ease, height 0.3s ease; }
 
 .mobile-bottom-nav__item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; min-width: 0; white-space: nowrap; font-size: 0.6875rem; font-weight: 600; line-height: 1; color: #49454f; -webkit-tap-highlight-color: transparent; }
+/* Scorrendo verso il basso: barra più piccola, solo icone */
+.mobile-bottom-nav > button > span:not(.indicator) { max-height: 1rem; overflow: hidden; transition: max-height 0.3s ease, opacity 0.2s; }
+.mobile-bottom-nav--compact { width: min(100% - 1.5rem, 18rem); height: 3.25rem; }
+.mobile-bottom-nav--compact .mobile-bottom-nav__item { gap: 0; }
+.mobile-bottom-nav--compact > button > span:not(.indicator) { max-height: 0; opacity: 0; }
+
 .mobile-bottom-nav__item:focus-visible { outline: 3px solid #6750a4; outline-offset: -3px; border-radius: 2rem; }
 
 .indicator { position: relative; display: grid; place-items: center; width: 3.5rem; max-width: 100%; height: 2.125rem; }
@@ -37,5 +43,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mobile-bottom-nav, .indicator::before, .indicator svg { transition: none; }
+  .mobile-bottom-nav, .mobile-bottom-nav > button > span, .indicator::before, .indicator svg { transition: none; }
 }

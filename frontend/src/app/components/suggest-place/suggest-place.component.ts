@@ -8,6 +8,7 @@ import { NavigationComponent } from '../navigation/navigation.component';
 import { PlaceDetailsComponent } from '../place-form/place-details.component';
 import { PlaceNameStepComponent } from '../place-form/place-name-step.component';
 import { StepProgressComponent } from '../place-form/step-progress.component';
+import { stepSlide } from '../../utils/step-slide';
 
 @Component({
   selector: 'app-suggest-place',
@@ -28,6 +29,7 @@ export class SuggestPlaceComponent {
   success = signal(false);
 
   step = signal(0);
+  readonly slideFrom = stepSlide(this.step);
   readonly origin = fromToTry((item) => {
     this.name.set(item.name);
     this.address.set(item.address);

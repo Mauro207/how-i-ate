@@ -8,10 +8,8 @@ const {
 
 const INVALID_SUBSCRIPTION_STATUS_CODES = new Set([400, 404, 410]);
 
-const shouldRemoveSubscription = (error) => (
-  INVALID_SUBSCRIPTION_STATUS_CODES.has(error?.statusCode) ||
-  (error?.message && error.message.includes('unexpected response'))
-);
+// Errori temporanei (429, 5xx) non cancellano l'iscrizione
+const shouldRemoveSubscription = (error) => INVALID_SUBSCRIPTION_STATUS_CODES.has(error?.statusCode);
 
 const normalizePayload = (payload) => JSON.stringify({
   title: payload.title || 'How I Ate',

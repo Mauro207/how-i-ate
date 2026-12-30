@@ -17,7 +17,7 @@
 
       <app-step-progress [labels]="steps" [current]="step()" (selected)="goTo($event)" />
 
-      <form (submit)="$event.preventDefault(); step() === 0 ? nameStep.requestAdvance() : step() < 3 ? goTo(step() + 1) : onSubmit()">
+      <form [style.--from]="slideFrom()" (submit)="$event.preventDefault(); step() === 0 ? nameStep.requestAdvance() : step() < 3 ? goTo(step() + 1) : onSubmit()">
         <section class="step" [hidden]="step() !== 0">
           <div class="step-title">
             <span class="art" aria-hidden="true"><span class="shape-clover"></span><img src="/assets/review/place-3d.webp" alt="" width="320" height="320" /></span>

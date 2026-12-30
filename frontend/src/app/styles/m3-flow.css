@@ -1,6 +1,8 @@
-.step { animation: rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+/* Stessa durata e curva della barra di avanzamento */
+.step { animation: slide 0.4s var(--md-spring) backwards; }
 .step[hidden] { display: none; }
-@keyframes rise { from { opacity: 0; translate: 0 1rem; } }
+@keyframes slide { from { opacity: 0; translate: var(--from, 40%) 0; } }
+main { overflow-x: clip; }
 
 .step-title { display: flex; align-items: center; gap: 1rem; margin: 1rem 0 0.75rem; }
 .step-title h2 { font-size: 1.75rem; font-weight: 900; letter-spacing: -0.02em; color: var(--md-on-surface); }

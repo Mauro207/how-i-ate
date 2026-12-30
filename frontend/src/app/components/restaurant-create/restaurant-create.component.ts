@@ -8,6 +8,7 @@ import { NavigationComponent } from '../navigation/navigation.component';
 import { PlaceDetailsComponent } from '../place-form/place-details.component';
 import { PlaceNameStepComponent } from '../place-form/place-name-step.component';
 import { StepProgressComponent } from '../place-form/step-progress.component';
+import { stepSlide } from '../../utils/step-slide';
 
 @Component({
   selector: 'app-restaurant-create',
@@ -30,6 +31,7 @@ export class RestaurantCreateComponent implements OnInit {
   error = signal('');
   loading = signal(false);
   step = signal(0);
+  readonly slideFrom = stepSlide(this.step);
   /** Vero dal primo passaggio superato, anche se poi si torna indietro */
   started = signal(false);
   coverFailed = signal(false);

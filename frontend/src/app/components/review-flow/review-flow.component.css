@@ -34,11 +34,12 @@ header { padding-top: calc(0.75rem + env(safe-area-inset-top, 0px)); }
   flex-direction: column;
   min-height: 0;
   padding: 1rem 1rem 1.25rem;
-  overflow-y: auto;
+  overflow: hidden auto;
   overscroll-behavior: contain;
 }
 
-.step-view { animation: rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+/* Stessa durata e curva della barra di avanzamento */
+.step-view { animation: slide 0.4s var(--md-spring) backwards; }
 
 .intro { display: flex; flex-direction: column; align-items: center; text-align: center; }
 
@@ -98,6 +99,7 @@ header { padding-top: calc(0.75rem + env(safe-area-inset-top, 0px)); }
 }
 
 @keyframes rise { from { opacity: 0; transform: translateY(1.5rem); } }
+@keyframes slide { from { opacity: 0; translate: var(--from, 40%) 0; } }
 @keyframes spin { to { rotate: 360deg; } }
 
 @media (prefers-reduced-motion: reduce) {

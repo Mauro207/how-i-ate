@@ -41,7 +41,7 @@
     </nav>
 
     <form class="flex flex-col flex-1 min-h-0" (ngSubmit)="submit()">
-      <div class="content">
+      <div class="content" [style.--from]="slideFrom()">
         @if (published()) {
           <div class="flex flex-col items-center m-auto text-center step-view" role="status" aria-live="polite">
             <span class="flex items-center justify-center w-28 h-28 success-shape" aria-hidden="true">

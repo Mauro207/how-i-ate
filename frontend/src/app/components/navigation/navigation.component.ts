@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnDestroy, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, inject, signal, OnDestroy, OnInit, Input, Output, EventEmitter, HostListener } from '@angular/core';
 import { forkJoin, of, Subject } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, map, switchMap, takeUntil, tap } from 'rxjs/operators';
 import { RestaurantService, RestaurantSearchResult } from '../../services/restaurant.service';
@@ -21,6 +21,9 @@ type SearchItem =
 })
 export class NavigationComponent implements OnInit, OnDestroy {
   menuOpen = false;
+  /** Barra inferiore ridotta alle sole icone mentre si scorre verso il basso */
+  compactNav = signal(false);
+  private lastScrollY = 0;
   showSearchDropdown = signal(false);
 
   @Input() backUrl: string | null = null;
@@ -107,6 +110,23 @@ export class NavigationComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  @HostListener('window:scroll')
+  onWindowScroll(): void {
+    // Il rimbalzo di iOS oltre i bordi non deve contare come cambio di direzione
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const y = Math.max(0, Math.min(window.scrollY, max));
+    const delta = y - this.lastScrollY;
+
+    if (y < 48) {
+      this.compactNav.set(false);
+    } else if (Math.abs(delta) < 8) {
+      return;
+    } else {
+      this.compactNav.set(delta > 0);
+    }
+    this.lastScrollY = y;
   }
 
   logout() {

@@ -15,6 +15,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { RestaurantService, Review } from '../../services/restaurant.service';
 import { formatRating } from '../../utils/rating.utils';
+import { stepSlide } from '../../utils/step-slide';
 
 const DEFAULT_RATING = 5;
 
@@ -70,6 +71,7 @@ export class ReviewFlowComponent implements OnInit {
   ];
 
   readonly step = signal(0);
+  readonly slideFrom = stepSlide(this.step);
   readonly ratings = signal([DEFAULT_RATING, DEFAULT_RATING, DEFAULT_RATING]);
   readonly comment = signal('');
   readonly submitting = signal(false);
